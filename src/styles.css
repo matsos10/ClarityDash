@@ -41,6 +41,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+#app { height: 100%; }
 body {
   background: var(--bg); color: var(--text); font: 15px/1.45 var(--font);
   -webkit-font-smoothing: antialiased; overflow: hidden;
@@ -103,7 +104,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .error { color: var(--danger); font-size: 13.5px; }
 
 /* ---------- Layout principal ---------- */
-.shell { display: grid; grid-template-columns: 230px minmax(280px, 380px) 1fr; height: 100%; }
+.shell { display: grid; grid-template-columns: 230px minmax(280px, 380px) 1fr; grid-template-rows: minmax(0, 1fr); height: 100%; }
+.shell > * { min-height: 0; }
 .sidebar { background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: auto; padding: 14px 10px; }
 .sidebar .logo { padding: 4px 8px 14px; font-size: 17px; }
 .sidebar .logo img { width: 28px; height: 28px; }
@@ -142,7 +144,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .form-grid .full { grid-column: 1 / -1; }
 .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
-.page { overflow: auto; padding: 24px; grid-column: 2 / 4; }
+.page { overflow: auto; padding: 24px; padding-bottom: calc(40px + env(safe-area-inset-bottom)); grid-column: 2 / 4; }
 .page-inner { max-width: 820px; margin: 0 auto; }
 .page h1 { font-size: 24px; margin: 0 0 4px; }
 .page h3 { margin: 22px 0 8px; }
@@ -188,7 +190,7 @@ body.ext .detail, body.narrow .detail, body.ext .page, body.narrow .page { grid-
 body.ext .shell.show-detail .list-pane, body.narrow .shell.show-detail .list-pane { display: none; }
 body.ext .shell:not(.show-detail) .detail, body.narrow .shell:not(.show-detail) .detail { display: none; }
 body.ext .topbar, body.narrow .topbar { display: flex; align-items: center; gap: 6px; padding: 8px; padding-top: max(8px, env(safe-area-inset-top)); background: var(--panel); border-bottom: 1px solid var(--border); }
-body.ext .shell, body.narrow .shell { grid-template-rows: auto 1fr; }
+body.ext .shell, body.narrow .shell { grid-template-rows: auto minmax(0, 1fr); }
 body.ext .fab, body.narrow .fab {
   display: grid; place-items: center; position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 54px; height: 54px; border-radius: 16px;
   background: var(--accent); color: var(--accent-text); border: 0; box-shadow: var(--shadow); z-index: 20; cursor: pointer;
