@@ -134,3 +134,13 @@ test('auditoria e correspondência de URL', () => {
   assert.ok(matchesUrl(b, 'https://www.b.co.uk/x'));
   assert.ok(!matchesUrl(b, 'https://c.co.uk'));
 });
+
+test('LastPass gravado no Excel (;), HTML e erro claro', () => {
+  const semi = 'url;username;password;totp;extra;name;grouping;fav\r\nhttps://a.pt;eu;p,w;;;A;Pasta;0\r\n';
+  const r = parseImport(semi);
+  assert.equal(r.source, 'lastpass');
+  assert.equal(r.items[0].fields.password, 'p,w');
+  const html = '<html><body><pre>url,username,password,totp,extra,name,grouping,fav<br>https://b.pt,eu,a&amp;b,,,B,,0</pre></body></html>';
+  assert.equal(parseImport(html).items[0].fields.password, 'a&b');
+  assert.throws(() => parseImport('ola,mundo\n1,2'), /colunas esperadas/);
+});

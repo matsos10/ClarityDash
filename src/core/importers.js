@@ -181,6 +181,10 @@ export function detectSource(headers) {
  * Se for um backup cifrado do ClarityPass, devolve { encrypted: record }.
  */
 export function parseImport(text, hint = 'auto') {
+  // texto copiado de uma página do LastPass (export antigo mostrado no browser)
+  if (/^\s*<(!doctype|html|pre|body)/i.test(text)) {
+    text = text.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'");
+  }
   const trimmed = text.trim();
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
     const json = JSON.parse(trimmed);
@@ -195,6 +199,9 @@ export function parseImport(text, hint = 'auto') {
   }
   const { headers, records } = parseCSVObjects(text);
   if (!headers.length) throw new Error('Ficheiro vazio.');
+  if (!headers.some((h) => ['password', 'login_password', 'pass', 'url', 'extra', 'name', 'title'].includes(h))) {
+    throw new Error(`Não encontrei as colunas esperadas. Primeira linha lida: "${headers.join(', ').slice(0, 120)}". Confirme que é o CSV exportado (a 1.ª linha do LastPass é: url,username,password,totp,extra,name,grouping,fav).`);
+  }
   let source = detectSource(headers);
   if (hint !== 'auto' && hint !== 'generic' && source === 'generic') source = hint;
   const items = source === 'lastpass' ? fromLastPass(records) : fromGenericCSV(records, source);

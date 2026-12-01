@@ -834,13 +834,17 @@ function pageImport(el) {
     <div class="box" style="padding:16px"><p style="margin:0">${esc(src.help)}</p></div>
     <h3>3. Selecione o ficheiro</h3>
     ${P.isPopup ? `<button class="btn primary block" data-act="open-tab" data-v="import">${icon('external')} Abrir num separador para escolher o ficheiro</button>` : `<label class="dropzone" id="drop">${icon('upload', 'ring')}<div><b>Clique para escolher</b> ou arraste o ficheiro para aqui</div><div class="small muted">${esc(imp.fileName || src.accept)}</div>
-      <input type="file" id="imp-file" class="hidden" accept="${src.accept},.txt"></label>`}
+      <input type="file" id="imp-file" class="hidden" ${P.isNative ? '' : `accept="${src.accept},.txt"`}></label>
+    <details style="margin-top:10px"><summary class="small" style="cursor:pointer">Ou cole aqui o conteúdo do ficheiro CSV</summary>
+      <textarea id="imp-text" rows="6" class="mono small" style="margin-top:8px" placeholder="url,username,password,totp,extra,name,grouping,fav"></textarea>
+      <div class="toolbar" style="margin-top:8px"><button class="btn" id="imp-text-go">Ler texto colado</button></div></details>`}
     <div id="imp-result" style="margin-top:14px"></div>
     <p class="small muted" style="margin-top:18px">⚠️ Depois de importar, apague o ficheiro exportado: contém as suas passwords em texto simples.</p>`;
-  const handle = async (file) => {
-    if (!file) return;
-    imp.fileName = file.name;
-    const text = await file.text();
+  const handle = async (file, pasted = null) => {
+    S.pickingFile = 0;
+    if (!file && pasted == null) return;
+    imp.fileName = file ? file.name : 'texto colado';
+    const text = pasted ?? (await readTextFile(file));
     const out = $('#imp-result');
     try {
       let parsed = parseImport(text, imp.source);
@@ -851,6 +855,7 @@ function pageImport(el) {
         await tmp.unlock(pw, parsed.encrypted);
         parsed = { source: 'claritypass', items: tmp.items.filter((i) => !i.deleted).map((i) => ({ ...i, _folder: tmp.folders.find((f) => f.id === i.folder)?.name || '' })) };
       }
+      if (!parsed.items.length) throw new Error('O ficheiro não tem itens.');
       const { items, duplicates } = dedupe(S.vault.items, parsed.items);
       imp.parsed = items;
       const by = (t) => items.filter((i) => i.type === t).length;
@@ -861,13 +866,25 @@ function pageImport(el) {
     } catch (e) {
       out.innerHTML = `<div class="error">Não foi possível ler o ficheiro: ${esc(e.message)}</div>`;
     }
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+  $('#imp-text-go')?.addEventListener('click', () => handle(null, $('#imp-text').value));
   if (P.isPopup) return;
+  $('#imp-file').addEventListener('click', () => { S.pickingFile = Date.now(); });
   $('#imp-file').addEventListener('change', (e) => handle(e.target.files[0]));
   const drop = $('#drop');
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); handle(e.dataTransfer.files[0]); });
+}
+
+/** Lê ficheiros em UTF-8, UTF-16 (BOM) ou Windows-1252 (CSV gravado no Excel). */
+async function readTextFile(file) {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  if (buf[0] === 0xff && buf[1] === 0xfe) return new TextDecoder('utf-16le').decode(buf);
+  if (buf[0] === 0xfe && buf[1] === 0xff) return new TextDecoder('utf-16be').decode(buf);
+  const utf8 = new TextDecoder('utf-8').decode(buf);
+  return utf8.includes('\uFFFD') ? new TextDecoder('windows-1252').decode(buf) : utf8;
 }
 
 async function doImport() {
@@ -1212,8 +1229,17 @@ setInterval(() => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && S.settings.lockOnHide && S.vault.unlocked && !P.isExtension && !P.isNative) lock();
 });
-P.onAppBackground(() => { if (S.settings.lockOnHide && S.vault.unlocked) lock(); });
-P.onAppResume?.(() => { if (S.vault.unlocked && P.autofillSupported) importAndroidPending(); });
+// não bloquear enquanto o seletor de ficheiros (ou a partilha) do Android está aberto
+document.addEventListener('click', (e) => { if (e.target.closest?.('input[type=file], label:has(input[type=file]), [data-act^="export"], [data-act="download-att"]')) S.pickingFile = Date.now(); }, true);
+P.onAppBackground(() => {
+  if (S.pickingFile && Date.now() - S.pickingFile < 10 * 60000) return;
+  if (S.settings.lockOnHide && S.vault.unlocked) lock();
+});
+P.onAppResume?.(() => {
+  S.lastActivity = Date.now();
+  setTimeout(() => { S.pickingFile = 0; }, 1500);
+  if (S.vault.unlocked && P.autofillSupported) importAndroidPending();
+});
 P.onBackButton(() => {
   if (document.querySelector('.modal')) { document.getElementById('modal-root').innerHTML = ''; return; }
   if (S.vault.unlocked && (S.view.showDetail || S.view.page || S.view.sidebarOpen)) {
