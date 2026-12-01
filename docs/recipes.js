@@ -225,6 +225,262 @@ window.RECIPES = [
     ]
   },
 
+  {
+    id: "vieiras-pure-couve-flor", t: "Vieiras com puré de couve-flor e manteiga noisette", c: "natal", e: "🐚",
+    s: [4, "pessoas"], tm: "35 min", d: "Média", src: "Receita gastronómica",
+    n: "Entrada elegante. As vieiras devem estar bem secas e a frigideira muito quente, para caramelizarem sem cozer demais.",
+    i: [
+      "# Puré", "½ couve-flor (cerca de 400 g)", "200 ml de leite", "20 g de manteiga", "Sal e pimenta branca q.b.",
+      "# Vieiras", "12 vieiras limpas (sem coral)", "1 c. sopa de azeite", "Flor de sal q.b.",
+      "# Manteiga noisette", "60 g de manteiga", "1 c. chá de sumo de limão", "1 c. sopa de avelãs torradas picadas", "Cebolinho picado q.b."
+    ],
+    p: [
+      "# Puré",
+      "Corte a couve-flor em raminhos e coza no leite com uma pitada de sal, tapado, cerca de 15 minutos, até ficar bem macia.",
+      "Escorra (guarde um pouco do leite) e triture com a manteiga até obter um puré muito liso. Tempere e mantenha quente.",
+      "# Manteiga noisette",
+      "Num tacho pequeno, derreta a manteiga em lume médio até ficar dourada e com cheiro a avelã (3 a 4 minutos). Junte o limão e as avelãs.",
+      "# Vieiras",
+      "Seque bem as vieiras com papel de cozinha e tempere com sal.",
+      "Aqueça o azeite numa frigideira até fumegar. Doure as vieiras 1,5 minutos de cada lado, sem lhes mexer.",
+      "# Empratamento",
+      "Faça um traço de puré em cada prato, coloque 3 vieiras, regue com a manteiga noisette e termine com cebolinho e flor de sal."
+    ]
+  },
+  {
+    id: "arroz-de-lavagante", t: "Arroz de lavagante", c: "natal", e: "🦞",
+    s: [4, "pessoas"], tm: "1 h", d: "Média", src: "Receita tradicional",
+    n: "O arroz deve ficar malandrinho (com caldo). Sirva logo que esteja pronto.",
+    i: [
+      "2 lavagantes (cerca de 1,2 kg no total)", "1,5 l de água", "1 folha de louro", "1 cebola grande", "3 dentes de alho",
+      "1 pimento vermelho", "2 tomates maduros (ou 3 c. sopa de polpa de tomate)", "100 ml de vinho branco", "50 ml de brandy (opcional)",
+      "4 c. sopa de azeite", "300 g de arroz carolino", "1 molho de coentros", "Piripiri q.b.", "Sal e pimenta q.b."
+    ],
+    p: [
+      "Ferva a água com sal e o louro. Coza os lavagantes 8 minutos e retire-os. Guarde a água.",
+      "Separe a carne das cascas e corte-a em pedaços. Junte as cascas e as cabeças à água e deixe ferver 15 minutos para fazer um caldo. Coe.",
+      "Num tacho largo, refogue no azeite a cebola, o alho e o pimento picados até ficarem macios.",
+      "Junte o tomate picado e deixe apurar 5 minutos. Refresque com o vinho e o brandy e deixe evaporar.",
+      "Junte o arroz, envolva e regue com cerca de 1,2 l do caldo quente. Tempere com sal, pimenta e piripiri.",
+      "Coza em lume médio cerca de 15 minutos, mexendo de vez em quando.",
+      "Junte a carne do lavagante e os coentros picados, deixe 2 minutos e sirva de imediato."
+    ]
+  },
+  {
+    id: "bacalhau-confitado-grao", t: "Lombo de bacalhau confitado com grão e espinafres", c: "natal", e: "🐟",
+    s: [4, "pessoas"], tm: "1 h", d: "Média", src: "Receita gastronómica",
+    n: "Uma versão requintada do bacalhau da consoada. O azeite do confitado pode ser coado e reutilizado.",
+    i: [
+      "# Bacalhau", "4 lombos altos de bacalhau demolhado", "750 ml de azeite (para cobrir)", "4 dentes de alho com casca",
+      "2 folhas de louro", "1 malagueta seca", "Raspa de 1 limão",
+      "# Acompanhamento", "400 g de grão-de-bico cozido", "1 cebola roxa", "2 dentes de alho", "300 g de espinafres frescos",
+      "2 c. sopa de vinagre de vinho tinto", "Salsa picada q.b.", "Sal e pimenta q.b."
+    ],
+    p: [
+      "Seque bem os lombos de bacalhau e coloque-os num tabuleiro fundo, justo ao tamanho.",
+      "Aqueça o azeite com os alhos esmagados, o louro, a malagueta e a raspa de limão até 70 °C (deve estar quente mas sem fritar).",
+      "Verta o azeite sobre o bacalhau, cobrindo-o, e leve ao forno a 90 °C durante 25 minutos. Deve ficar a lascar.",
+      "Entretanto, aqueça o grão com a cebola roxa em meias-luas finas, um fio do azeite do confitado, o vinagre, sal, pimenta e salsa.",
+      "Salteie os espinafres numa frigideira com 2 colheres do azeite e os alhos laminados, só até murcharem.",
+      "Sirva o bacalhau sobre os espinafres, com o grão ao lado e um fio do azeite aromatizado."
+    ]
+  },
+  {
+    id: "bife-wellington", t: "Bife Wellington", c: "natal", e: "🥩",
+    s: [6, "pessoas"], tm: "2h30", d: "Difícil", src: "Receita clássica",
+    n: "Use um termómetro: retire do forno a 52 °C no centro para ficar mal passado / médio. O repouso é essencial.",
+    i: [
+      "1 kg de lombo de vaca (peça central, limpo)", "2 c. sopa de azeite", "1 c. sopa de mostarda de Dijon",
+      "# Duxelles", "500 g de cogumelos Paris", "2 chalotas", "2 dentes de alho", "1 raminho de tomilho", "20 g de manteiga",
+      "# Montagem", "8 fatias finas de presunto (ou presunto de Parma)", "500 g de massa folhada", "2 gemas batidas", "Sal grosso e pimenta q.b."
+    ],
+    p: [
+      "Tempere o lombo com sal e pimenta. Sele-o em azeite numa frigideira muito quente, 1 a 2 minutos de cada lado. Deixe arrefecer e pincele com a mostarda.",
+      "Duxelles: triture os cogumelos, as chalotas e o alho até ficarem muito picados. Cozinhe na manteiga com o tomilho, em lume médio, até toda a água evaporar e ficar uma pasta seca (10 a 15 minutos). Deixe arrefecer.",
+      "Sobre película aderente, disponha as fatias de presunto sobrepostas. Espalhe a duxelles por cima.",
+      "Coloque o lombo na ponta e enrole bem apertado com a ajuda da película. Leve ao frigorífico 30 minutos.",
+      "Estenda a massa folhada, retire a película do rolo de carne e envolva-o na massa, fechando bem as pontas. Coloque com a junta para baixo num tabuleiro.",
+      "Pincele com gema, faça riscos decorativos com as costas de uma faca e polvilhe com sal grosso. Leve ao frigorífico 15 minutos.",
+      "Coza no forno pré-aquecido a 200 °C durante 35 a 40 minutos, até a massa estar bem dourada.",
+      "Deixe repousar 10 minutos antes de cortar em fatias grossas."
+    ]
+  },
+  {
+    id: "magret-pato-laranja", t: "Magret de pato com molho de laranja e Porto", c: "natal", e: "🍊",
+    s: [4, "pessoas"], tm: "40 min", d: "Média", src: "Receita clássica",
+    n: "Comece sempre o magret em frigideira fria, do lado da pele, para a gordura derreter e a pele ficar estaladiça.",
+    i: [
+      "2 magrets de pato", "Sal e pimenta q.b.",
+      "# Molho", "2 laranjas (sumo e raspa)", "100 ml de vinho do Porto", "2 c. sopa de açúcar", "1 c. sopa de vinagre de xerez ou de vinho",
+      "150 ml de caldo de carne", "1 c. chá de amido de milho", "20 g de manteiga fria"
+    ],
+    p: [
+      "Faça golpes em losango na pele dos magrets, sem chegar à carne. Tempere com sal e pimenta.",
+      "Coloque os magrets numa frigideira fria, do lado da pele, e leve a lume médio 8 a 10 minutos, retirando a gordura que vai largando.",
+      "Vire e cozinhe 3 a 4 minutos do lado da carne. Deixe repousar 8 minutos embrulhados em papel de alumínio.",
+      "Molho: num tacho, derreta o açúcar até caramelizar. Junte o vinagre (cuidado com os salpicos), o sumo de laranja, a raspa e o Porto.",
+      "Deixe reduzir a metade. Junte o caldo e o amido dissolvido num pouco de água e deixe engrossar 2 minutos.",
+      "Fora do lume, junte a manteiga fria em pedaços, batendo, para dar brilho.",
+      "Corte os magrets em fatias e sirva com o molho, gomos de laranja e puré de castanha ou batata."
+    ]
+  },
+  {
+    id: "carre-borrego-ervas", t: "Carré de borrego em crosta de ervas", c: "natal", e: "🐑",
+    s: [4, "pessoas"], tm: "45 min", d: "Média", src: "Receita clássica",
+    n: "No ponto ideal, o centro da carne deve estar a 55-58 °C (rosado).",
+    i: [
+      "2 carrés de borrego (8 costeletas cada, com os ossos limpos)", "2 c. sopa de azeite", "2 c. sopa de mostarda de Dijon", "Sal e pimenta q.b.",
+      "# Crosta", "60 g de pão ralado (tipo panko)", "1 molho de salsa", "4 raminhos de tomilho", "2 raminhos de alecrim",
+      "2 dentes de alho", "30 g de parmesão ralado", "3 c. sopa de azeite"
+    ],
+    p: [
+      "Pré-aqueça o forno a 200 °C. Tempere os carrés com sal e pimenta.",
+      "Numa frigideira muito quente com azeite, sele os carrés de todos os lados, 1 a 2 minutos por lado. Deixe arrefecer um pouco.",
+      "Crosta: triture o pão, as ervas, o alho, o parmesão e o azeite até obter uma farofa verde.",
+      "Pincele a parte carnuda dos carrés com a mostarda e pressione a crosta por cima.",
+      "Coloque num tabuleiro, com a crosta para cima, e asse 15 a 20 minutos.",
+      "Deixe repousar 10 minutos e corte em costeletas duplas. Sirva com batatas assadas ou puré."
+    ]
+  },
+  {
+    id: "bolo-rainha", t: "Bolo-rainha", c: "natal", e: "👸",
+    s: [1, "bolo"], tm: "4 h (com levedação)", d: "Difícil", src: "Receita tradicional",
+    n: "É o bolo-rei sem frutas cristalizadas: só frutos secos, bem carregado.",
+    i: [
+      "# Massa", "500 g de farinha", "25 g de fermento de padeiro fresco", "100 ml de leite morno", "100 g de açúcar", "100 g de manteiga amolecida",
+      "3 ovos", "Raspa de 1 laranja e de 1 limão", "1 pitada de sal", "50 ml de vinho do Porto",
+      "# Recheio", "100 g de nozes", "100 g de amêndoas", "50 g de pinhões", "100 g de passas",
+      "# Cobertura", "1 gema batida", "Frutos secos inteiros q.b.", "Doce de alperce q.b.", "Açúcar em pó q.b."
+    ],
+    p: [
+      "Pique grosseiramente as nozes e as amêndoas e demolhe-as com as passas e os pinhões no vinho do Porto.",
+      "Dissolva o fermento no leite morno com 1 colher de chá de açúcar e 2 colheres de sopa de farinha. Deixe 15 minutos.",
+      "Junte a farinha, o resto do açúcar, o sal, as raspas, os ovos e o fermento e amasse 10 minutos.",
+      "Junte a manteiga aos poucos e amasse até a massa ficar elástica.",
+      "Envolva os frutos secos escorridos. Tape e deixe levedar 2 horas em local morno.",
+      "Forme a coroa num tabuleiro com papel vegetal e deixe levedar mais 45 minutos.",
+      "Pincele com gema e cubra com bastantes frutos secos inteiros.",
+      "Coza a 180 °C cerca de 30 minutos. Ainda quente, pincele com doce de alperce e polvilhe com açúcar em pó."
+    ]
+  },
+  {
+    id: "filhos-de-abobora", t: "Filhós de abóbora", c: "natal", e: "🎃",
+    s: [40, "unidades"], tm: "3 h (com levedação)", d: "Média", src: "Receita tradicional",
+    i: [
+      "1 kg de abóbora-menina descascada", "500 g de farinha", "20 g de fermento de padeiro fresco", "3 ovos", "Raspa de 1 laranja",
+      "2 c. sopa de aguardente", "1 c. chá de canela", "1 pitada de sal", "Óleo para fritar q.b.",
+      "# Para polvilhar", "200 g de açúcar", "2 c. sopa de canela em pó"
+    ],
+    p: [
+      "Coza a abóbora em pedaços em pouca água até ficar macia. Escorra muito bem (pode deixar escorrer num pano) e esmague até fazer puré.",
+      "Dissolva o fermento em 3 colheres de sopa da água morna da cozedura.",
+      "Numa taça grande, junte o puré morno, os ovos, a raspa, a aguardente, a canela, o sal e o fermento.",
+      "Junte a farinha aos poucos, batendo com a mão ou colher de pau, até obter uma massa mole que descole da taça.",
+      "Tape e deixe levedar em local morno cerca de 2 horas, até dobrar.",
+      "Aqueça o óleo. Com as mãos molhadas em água (ou uma colher), tire porções de massa e frite até ficarem douradas dos dois lados.",
+      "Escorra em papel absorvente e passe por açúcar e canela."
+    ]
+  },
+  {
+    id: "coscoroes", t: "Coscorões", c: "natal", e: "🍪",
+    s: [30, "unidades"], tm: "1 h", d: "Média", src: "Receita tradicional",
+    n: "Quanto mais fina for estendida a massa, mais estaladiços ficam.",
+    i: [
+      "500 g de farinha", "3 ovos", "50 g de manteiga derretida", "Sumo de 2 laranjas", "Raspa de 1 laranja", "2 c. sopa de aguardente",
+      "1 c. chá de fermento em pó", "1 pitada de sal", "Óleo para fritar q.b.",
+      "# Para polvilhar", "150 g de açúcar", "2 c. sopa de canela em pó"
+    ],
+    p: [
+      "Numa taça, misture a farinha com o fermento e o sal. Faça um buraco no meio.",
+      "Junte os ovos, a manteiga, o sumo e a raspa de laranja e a aguardente. Amasse até obter uma massa lisa que não cole às mãos (junte farinha se precisar).",
+      "Tape e deixe repousar 30 minutos.",
+      "Estenda a massa muito fina com o rolo e corte em retângulos com uma carretilha. Faça 2 golpes no meio de cada um.",
+      "Frite em óleo bem quente até ficarem dourados e com bolhas.",
+      "Escorra em papel absorvente e passe por açúcar e canela."
+    ]
+  },
+  {
+    id: "broas-castelares", t: "Broas castelares", c: "natal", e: "🍠",
+    s: [25, "unidades"], tm: "1 h", d: "Fácil", src: "Receita tradicional",
+    i: [
+      "500 g de batata-doce", "250 g de açúcar", "150 g de farinha", "100 g de amêndoa moída", "50 g de manteiga",
+      "2 ovos", "Raspa de 1 laranja", "1 c. chá de canela", "1 gema (para pincelar)"
+    ],
+    p: [
+      "Coza a batata-doce com casca, descasque-a e esmague-a ainda quente até fazer puré.",
+      "Junte o açúcar e a manteiga e leve ao lume brando, mexendo, até a massa engrossar e se descolar do tacho (cerca de 10 minutos).",
+      "Fora do lume, junte a amêndoa, a raspa de laranja, a canela, os ovos e a farinha. Misture bem e deixe arrefecer.",
+      "Pré-aqueça o forno a 180 °C. Com as mãos enfarinhadas, forme pequenas broas ovais e coloque num tabuleiro com papel vegetal.",
+      "Pincele com a gema e coza cerca de 20 minutos, até dourarem."
+    ]
+  },
+  {
+    id: "formigos", t: "Formigos", c: "natal", e: "🍯",
+    s: [8, "pessoas"], tm: "30 min", d: "Fácil", src: "Receita tradicional do Minho",
+    i: [
+      "250 g de pão de trigo duro (sem côdea), ralado ou esfarelado", "750 ml de água", "250 g de açúcar", "150 g de mel",
+      "1 pau de canela", "1 casca de limão", "100 g de amêndoa picada", "50 g de pinhões", "4 gemas", "50 ml de vinho do Porto",
+      "Canela em pó q.b."
+    ],
+    p: [
+      "Num tacho, ferva a água com o açúcar, o mel, o pau de canela e a casca de limão durante 5 minutos.",
+      "Junte o pão esfarelado e mexa em lume brando até se desfazer e engrossar (cerca de 10 minutos).",
+      "Junte a amêndoa, os pinhões e o vinho do Porto.",
+      "Retire do lume, retire a canela e o limão e junte as gemas batidas, mexendo rapidamente. Volte ao lume 2 minutos, sem ferver.",
+      "Deite numa travessa e polvilhe com canela. Sirva morno ou frio."
+    ]
+  },
+  {
+    id: "pao-de-lo-ovar", t: "Pão de ló de Ovar", c: "natal", e: "🍰",
+    s: [8, "pessoas"], tm: "45 min", d: "Média", src: "Receita tradicional",
+    n: "Deve ficar húmido e cremoso no centro. Coza numa forma de barro ou forrada com papel almaço/vegetal.",
+    i: ["8 gemas", "2 ovos inteiros", "150 g de açúcar", "50 g de farinha", "1 pitada de sal"],
+    p: [
+      "Pré-aqueça o forno a 200 °C. Forre uma forma redonda (cerca de 22 cm) com papel vegetal, deixando-o sair acima dos bordos.",
+      "Bata as gemas, os ovos, o açúcar e o sal na batedeira durante 10 a 15 minutos, até a massa ficar muito fofa e esbranquiçada.",
+      "Peneire a farinha por cima e envolva delicadamente com uma espátula, sem bater.",
+      "Verta na forma e coza 15 a 18 minutos: a superfície deve estar dourada e o centro ainda trémulo.",
+      "Deixe arrefecer na forma e sirva com o papel."
+    ]
+  },
+  {
+    id: "coroa-pavlova", t: "Coroa de pavlova com frutos vermelhos", c: "natal", e: "🍓",
+    s: [8, "pessoas"], tm: "2h30 + arrefecer", d: "Média", src: "Receita clássica",
+    n: "O merengue pode ser feito na véspera e guardado numa caixa fechada. Monte só no momento de servir.",
+    i: [
+      "# Merengue", "4 claras (à temperatura ambiente)", "220 g de açúcar", "1 c. chá de amido de milho", "1 c. chá de vinagre branco",
+      "1 c. chá de extrato de baunilha",
+      "# Cobertura", "300 ml de natas frias", "2 c. sopa de açúcar em pó", "400 g de frutos vermelhos (framboesas, mirtilos, morangos)",
+      "Bagos de romã q.b.", "Folhas de hortelã q.b."
+    ],
+    p: [
+      "Pré-aqueça o forno a 120 °C. Desenhe um círculo de 24 cm num papel vegetal e vire-o sobre um tabuleiro.",
+      "Bata as claras em castelo. Junte o açúcar às colheres, sem parar de bater, até ficar um merengue firme e brilhante.",
+      "Envolva o amido, o vinagre e a baunilha.",
+      "Com uma colher, forme uma coroa de merengue sobre o círculo, deixando o centro vazio.",
+      "Coza 1h30, desligue o forno e deixe arrefecer lá dentro, com a porta entreaberta, pelo menos 1 hora.",
+      "Bata as natas com o açúcar em pó até ficarem firmes.",
+      "No momento de servir, cubra a coroa com as natas e decore com os frutos vermelhos, a romã e a hortelã."
+    ]
+  },
+  {
+    id: "fondant-chocolate-castanha", t: "Fondant de chocolate e castanha", c: "natal", e: "🍫",
+    s: [8, "pessoas"], tm: "50 min", d: "Fácil", src: "Receita francesa (fondant au chocolat et à la crème de marrons)",
+    n: "Fica melhor no dia seguinte. Sirva com natas batidas ou gelado de baunilha.",
+    i: [
+      "200 g de chocolate negro (70%)", "100 g de manteiga", "500 g de creme de castanha (doce de castanha)", "4 ovos",
+      "40 g de farinha", "1 pitada de sal", "Cacau ou açúcar em pó q.b. (para decorar)"
+    ],
+    p: [
+      "Pré-aqueça o forno a 170 °C. Unte e forre uma forma de 22 cm.",
+      "Derreta o chocolate com a manteiga em banho-maria ou no micro-ondas.",
+      "Junte o creme de castanha e mexa até ficar homogéneo.",
+      "Junte os ovos um a um, mexendo bem, e depois a farinha e o sal.",
+      "Verta na forma e coza 30 a 35 minutos: o centro deve ficar ligeiramente húmido.",
+      "Deixe arrefecer completamente antes de desenformar. Polvilhe com cacau ou açúcar em pó."
+    ]
+  },
+
   // ───────────────────────── PRATOS PRINCIPAIS ─────────────────────────
   {
     id: "arroz-de-pato", t: "Arroz de pato", c: "pratos", e: "🦆",
