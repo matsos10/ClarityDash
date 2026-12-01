@@ -15,6 +15,216 @@
  *   p     passos — "# Título" cria uma secção.
  */
 window.RECIPES = [
+  // ───────────────────────── NATAL ─────────────────────────
+  {
+    id: "bacalhau-com-todos", t: "Bacalhau com todos", c: "natal", e: "🐟",
+    s: [6, "pessoas"], tm: "45 min + demolhar", d: "Fácil", src: "Receita tradicional da consoada",
+    n: "O bacalhau deve ser demolhado 48 horas antes, no frigorífico, mudando a água 3 a 4 vezes por dia.",
+    i: [
+      "6 postas altas de bacalhau demolhado", "1,5 kg de batatas pequenas", "1 couve portuguesa (ou 2 tronchudas)",
+      "500 g de grão-de-bico cozido (opcional)", "6 ovos", "4 dentes de alho", "200 ml de azeite", "Vinagre q.b.", "Sal q.b."
+    ],
+    p: [
+      "Descasque as batatas e lave bem as folhas de couve, cortando os talos mais duros.",
+      "Leve ao lume uma panela grande com água e sal. Quando ferver, junte as batatas e coza 10 minutos.",
+      "Junte as postas de bacalhau e os ovos (bem lavados) e coza mais 10 minutos.",
+      "Noutra panela com água a ferver e sal, coza a couve 8 a 10 minutos. Aqueça o grão no fim.",
+      "Escorra tudo. Descasque os ovos e corte-os ao meio.",
+      "Num tacho pequeno, aqueça o azeite com os alhos laminados, sem deixar queimar.",
+      "Disponha o bacalhau, as batatas, a couve, o grão e os ovos numa travessa. Sirva com o azeite de alho e vinagre à parte."
+    ]
+  },
+  {
+    id: "polvo-a-lagareiro", t: "Polvo à lagareiro", c: "natal", e: "🐙",
+    s: [4, "pessoas"], tm: "1h30", d: "Média", src: "Receita tradicional",
+    n: "Congelar o polvo antes de o cozer deixa-o mais tenro. Não junte sal à água: o polvo larga a sua própria água salgada.",
+    i: [
+      "1,5 kg de polvo (descongelado)", "1 cebola", "1 kg de batatas pequenas com casca", "Sal grosso q.b.",
+      "6 dentes de alho", "200 ml de azeite", "1 molho de coentros (ou salsa)"
+    ],
+    p: [
+      "Numa panela grande, ferva água com a cebola inteira descascada. Mergulhe o polvo 3 vezes na água a ferver, segurando-o pela cabeça, e deixe-o cair na panela.",
+      "Tape e coza em lume médio 40 a 50 minutos, até um garfo entrar com facilidade. Desligue e deixe repousar 10 minutos na água.",
+      "Entretanto, lave bem as batatas, envolva-as em sal grosso e asse-as no forno a 200 °C cerca de 40 minutos.",
+      "Escorra o polvo, corte os tentáculos e coloque-os num tabuleiro com as batatas.",
+      "Murro: dê um murro em cada batata para a abrir.",
+      "Aqueça o azeite com os alhos laminados e regue o polvo e as batatas.",
+      "Leve ao forno a 220 °C mais 10 minutos, para alourar. Polvilhe com coentros picados e sirva."
+    ]
+  },
+  {
+    id: "peru-recheado", t: "Peru assado recheado", c: "natal", e: "🦃",
+    s: [10, "pessoas"], tm: "1 noite + 4 h", d: "Média", src: "Receita tradicional",
+    n: "Conte cerca de 40 minutos de forno por quilo de peru. Está pronto quando o suco que sai da coxa, ao picar, for transparente.",
+    i: [
+      "# Peru e marinada", "1 peru com cerca de 5 kg", "6 dentes de alho", "2 folhas de louro", "1 c. sopa de pimentão-doce",
+      "Sumo de 2 limões", "500 ml de vinho branco", "100 g de manteiga amolecida", "Sal e pimenta q.b.", "Azeite q.b.",
+      "# Recheio", "1 cebola picada", "200 g de carne de porco picada", "150 g de chouriço de carne picado", "Fígado do peru picado",
+      "150 g de miolo de pão demolhado em leite", "100 g de castanhas cozidas picadas", "2 ovos", "1 molho de salsa picada", "Noz-moscada q.b."
+    ],
+    p: [
+      "# Na véspera",
+      "Esmague os alhos com sal, o louro e o pimentão-doce. Junte o sumo de limão e o vinho branco.",
+      "Barre o peru por dentro e por fora com esta marinada, regue com o resto e deixe no frigorífico de um dia para o outro, virando-o de vez em quando.",
+      "# Recheio",
+      "Refogue a cebola num fio de azeite. Junte a carne picada, o chouriço e o fígado e cozinhe 10 minutos.",
+      "Fora do lume, junte o pão escorrido, as castanhas, os ovos, a salsa, a noz-moscada, sal e pimenta. Misture bem e deixe arrefecer.",
+      "# Assar",
+      "Retire o peru da marinada (guarde-a), recheie a cavidade e feche com palitos ou linha. Barre a pele com a manteiga.",
+      "Coloque num tabuleiro com a marinada, cubra com papel de alumínio e leve ao forno pré-aquecido a 180 °C cerca de 3 horas, regando com o molho a cada 30 minutos.",
+      "Retire o alumínio na última hora para a pele alourar.",
+      "Deixe repousar 15 minutos antes de trinchar. Sirva com o recheio e o molho do tabuleiro."
+    ]
+  },
+  {
+    id: "lombo-assado-castanhas", t: "Lombo de porco assado com castanhas", c: "natal", e: "🌰",
+    s: [6, "pessoas"], tm: "1h45", d: "Fácil", src: "Receita tradicional",
+    i: [
+      "1,5 kg de lombo de porco", "5 dentes de alho", "1 c. sopa de massa de pimentão", "1 folha de louro", "200 ml de vinho branco",
+      "4 c. sopa de azeite", "500 g de castanhas cozidas e peladas", "12 cebolas pequenas (cebolinhas)", "1 kg de batatas pequenas", "Sal e pimenta q.b."
+    ],
+    p: [
+      "Esmague os alhos com sal e misture com a massa de pimentão, o louro, pimenta, o vinho e o azeite.",
+      "Barre o lombo com esta mistura e deixe tomar gosto pelo menos 2 horas (ou de véspera).",
+      "Coloque o lombo num tabuleiro com a marinada, as cebolinhas descascadas e as batatas.",
+      "Leve ao forno pré-aquecido a 200 °C durante 30 minutos.",
+      "Junte as castanhas, regue tudo com o molho e baixe para 180 °C. Asse mais 45 minutos, regando de vez em quando.",
+      "Deixe repousar 10 minutos, corte às fatias e sirva com as castanhas, as cebolinhas, as batatas e o molho."
+    ]
+  },
+  {
+    id: "veloute-castanhas", t: "Creme de castanhas", o: "Velouté de châtaignes", c: "natal", e: "🥣",
+    s: [4, "pessoas"], tm: "40 min", d: "Fácil", src: "Receita tradicional francesa",
+    n: "Fica delicioso com um fio de natas e um pouco de bacon estaladiço por cima.",
+    i: [
+      "400 g de castanhas cozidas e peladas", "1 cebola", "1 alho-francês (só a parte branca)", "30 g de manteiga",
+      "800 ml de caldo de galinha ou de legumes", "100 ml de natas", "Noz-moscada q.b.", "Sal e pimenta q.b."
+    ],
+    p: [
+      "Pique a cebola e corte o alho-francês às rodelas.",
+      "Num tacho, derreta a manteiga e aloure a cebola e o alho-francês 5 minutos, sem ganharem cor.",
+      "Junte as castanhas e o caldo e deixe cozer 25 minutos em lume brando.",
+      "Triture até ficar um creme bem liso.",
+      "Junte as natas, a noz-moscada, sal e pimenta e aqueça sem ferver. Sirva quente."
+    ]
+  },
+  {
+    id: "rabanadas", t: "Rabanadas", c: "natal", e: "🍞",
+    s: [6, "pessoas"], tm: "40 min", d: "Fácil", src: "Receita tradicional",
+    n: "O pão de rabanadas (ou pão de cacete do dia anterior) absorve melhor o leite sem se desfazer.",
+    i: [
+      "1 pão de rabanadas (cerca de 500 g), do dia anterior", "1 l de leite", "100 g de açúcar (para o leite)", "1 pau de canela",
+      "1 casca de limão", "4 ovos", "Óleo para fritar q.b.", "# Para polvilhar", "150 g de açúcar", "2 c. sopa de canela em pó"
+    ],
+    p: [
+      "Corte o pão em fatias com cerca de 2 cm.",
+      "Aqueça o leite com o açúcar, a canela e a casca de limão até quase ferver. Deixe amornar.",
+      "Bata os ovos num prato fundo.",
+      "Passe cada fatia pelo leite morno, sem a deixar desfazer, e depois pelos ovos batidos.",
+      "Frite em óleo bem quente até dourarem dos dois lados. Escorra em papel absorvente.",
+      "Passe as rabanadas ainda quentes pela mistura de açúcar e canela. (Em alternativa, regue com uma calda de açúcar e vinho do Porto.)"
+    ]
+  },
+  {
+    id: "arroz-doce", t: "Arroz doce", c: "natal", e: "🍚",
+    s: [8, "pessoas"], tm: "1 h", d: "Fácil", src: "Receita tradicional",
+    i: [
+      "250 g de arroz carolino", "500 ml de água", "1 casca de limão", "1 pau de canela", "1 pitada de sal", "1 l de leite gordo",
+      "200 g de açúcar", "4 gemas", "Canela em pó q.b. (para decorar)"
+    ],
+    p: [
+      "Num tacho, coza o arroz na água com a casca de limão, o pau de canela e o sal, até a água ser quase toda absorvida.",
+      "Aqueça o leite à parte e vá-o juntando ao arroz aos poucos, mexendo, em lume brando, cerca de 30 minutos, até o arroz ficar bem cozido e cremoso.",
+      "Junte o açúcar e mexa até dissolver. Retire a casca de limão e o pau de canela.",
+      "Bata as gemas com um pouco do arroz quente e junte ao tacho, fora do lume, mexendo bem. Volte ao lume 1 a 2 minutos, sem ferver.",
+      "Distribua por pratos ou numa travessa e deixe arrefecer.",
+      "Decore com canela em pó, fazendo desenhos."
+    ]
+  },
+  {
+    id: "aletria", t: "Aletria", c: "natal", e: "🍜",
+    s: [8, "pessoas"], tm: "30 min", d: "Fácil", src: "Receita tradicional",
+    i: [
+      "250 g de aletria", "1 l de leite", "500 ml de água", "1 casca de limão", "1 pau de canela", "1 pitada de sal",
+      "50 g de manteiga", "200 g de açúcar", "4 gemas", "Canela em pó q.b."
+    ],
+    p: [
+      "Ferva a água com o sal, a casca de limão e o pau de canela. Junte a aletria e coza 3 a 4 minutos, mexendo.",
+      "Junte o leite aquecido e a manteiga e deixe cozinhar em lume brando, mexendo, até a aletria estar macia e cremosa (cerca de 10 minutos).",
+      "Junte o açúcar e mexa até dissolver. Retire o limão e a canela.",
+      "Fora do lume, junte as gemas batidas com um pouco de leite quente, mexendo bem. Volte ao lume 1 minuto, sem ferver.",
+      "Deite numa travessa, deixe arrefecer e decore com canela em pó."
+    ]
+  },
+  {
+    id: "sonhos-de-natal", t: "Sonhos de Natal", c: "natal", e: "🍩",
+    s: [30, "unidades"], tm: "45 min", d: "Média", src: "Receita tradicional",
+    n: "Também se podem servir com calda de açúcar e vinho do Porto em vez de açúcar e canela.",
+    i: [
+      "250 ml de água", "100 g de manteiga", "1 pitada de sal", "1 casca de limão", "150 g de farinha", "5 ovos",
+      "Óleo para fritar q.b.", "# Para polvilhar", "150 g de açúcar", "2 c. sopa de canela em pó"
+    ],
+    p: [
+      "Leve ao lume a água com a manteiga, o sal e a casca de limão. Quando ferver, retire a casca.",
+      "Junte a farinha de uma só vez e mexa com energia, em lume brando, até a massa se descolar do tacho (1 a 2 minutos).",
+      "Retire do lume e deixe amornar 5 minutos.",
+      "Junte os ovos um a um, batendo bem entre cada um, até a massa ficar lisa e brilhante.",
+      "Aqueça bastante óleo a lume médio (não demasiado quente). Com duas colheres, deixe cair pequenas porções de massa.",
+      "Frite devagar, virando, até os sonhos crescerem e ficarem dourados. Escorra em papel absorvente.",
+      "Passe-os ainda quentes pela mistura de açúcar e canela."
+    ]
+  },
+  {
+    id: "bolo-rei", t: "Bolo-rei", c: "natal", e: "👑",
+    s: [1, "bolo"], tm: "4 h (com levedação)", d: "Difícil", src: "Receita tradicional",
+    n: "A massa deve ficar macia e elástica. Pode trocar as frutas cristalizadas por mais frutos secos para fazer um bolo-rainha.",
+    i: [
+      "# Massa", "500 g de farinha", "25 g de fermento de padeiro fresco", "100 ml de leite morno", "100 g de açúcar", "100 g de manteiga amolecida",
+      "3 ovos", "Raspa de 1 laranja e de 1 limão", "1 pitada de sal", "50 ml de vinho do Porto",
+      "# Recheio", "150 g de frutas cristalizadas picadas", "100 g de frutos secos (nozes, amêndoas, pinhões)", "50 g de passas",
+      "# Decoração", "1 gema batida", "Frutas cristalizadas q.b.", "Açúcar em pó q.b.", "Doce de alperce q.b. (para dar brilho)"
+    ],
+    p: [
+      "Demolhe as frutas cristalizadas, os frutos secos e as passas no vinho do Porto.",
+      "Dissolva o fermento no leite morno com 1 colher de chá de açúcar e 2 colheres de sopa de farinha. Deixe repousar 15 minutos, até fazer espuma.",
+      "Numa taça grande, junte a farinha, o resto do açúcar, o sal, as raspas, os ovos e o fermento. Amasse 10 minutos.",
+      "Junte a manteiga aos poucos e amasse até a massa ficar elástica e se descolar das mãos.",
+      "Junte as frutas e frutos secos escorridos e envolva bem.",
+      "Tape e deixe levedar em local morno cerca de 2 horas, até dobrar de volume.",
+      "Forme uma bola, faça um buraco no centro e estique em forma de coroa. Coloque num tabuleiro com papel vegetal.",
+      "Deixe levedar mais 45 minutos. Pincele com a gema e decore com frutas cristalizadas.",
+      "Coza no forno pré-aquecido a 180 °C cerca de 30 minutos, até dourar.",
+      "Ainda quente, pincele as frutas com doce de alperce aquecido e polvilhe com açúcar em pó."
+    ]
+  },
+  {
+    id: "buche-de-noel-chocolat", t: "Tronco de Natal de chocolate", o: "Bûche de Noël au chocolat", c: "natal", e: "🪵",
+    s: [8, "pessoas"], tm: "1 h + 3 h de frio", d: "Média", src: "Receita tradicional francesa",
+    n: "Enrole o biscoito ainda quente no pano: assim não estala quando o rechear.",
+    i: [
+      "# Biscoito", "4 ovos", "100 g de açúcar", "80 g de farinha", "20 g de cacau em pó sem açúcar", "1 pitada de sal",
+      "# Recheio e cobertura (ganache)", "200 g de chocolate negro", "250 ml de natas", "30 g de manteiga",
+      "# Decoração", "Açúcar em pó q.b.", "Enfeites de Natal a gosto"
+    ],
+    p: [
+      "# Biscoito",
+      "Pré-aqueça o forno a 200 °C e forre um tabuleiro (30 × 40 cm) com papel vegetal.",
+      "Bata as gemas com metade do açúcar até ficarem esbranquiçadas.",
+      "Bata as claras em castelo com o sal, juntando o resto do açúcar no fim.",
+      "Envolva delicadamente as claras nas gemas e depois a farinha e o cacau peneirados.",
+      "Espalhe no tabuleiro e coza 8 a 10 minutos.",
+      "Vire o biscoito sobre um pano húmido, retire o papel e enrole-o ainda quente com o pano. Deixe arrefecer.",
+      "# Ganache",
+      "Aqueça as natas até quase ferver e verta sobre o chocolate picado. Espere 2 minutos e mexa até ficar liso. Junte a manteiga.",
+      "Deixe arrefecer até ganhar consistência para barrar (cerca de 1 hora no frio, mexendo de vez em quando).",
+      "# Montagem",
+      "Desenrole o biscoito, barre com 1/3 da ganache e volte a enrolar, sem o pano.",
+      "Corte as pontas na diagonal e cole uma delas de lado, para fazer um ramo.",
+      "Cubra com o resto da ganache e risque com um garfo, imitando a casca da árvore.",
+      "Leve ao frigorífico pelo menos 2 horas. Antes de servir, polvilhe com açúcar em pó (neve) e decore."
+    ]
+  },
+
   // ───────────────────────── PRATOS PRINCIPAIS ─────────────────────────
   {
     id: "arroz-de-pato", t: "Arroz de pato", c: "pratos", e: "🦆",
@@ -2217,6 +2427,7 @@ window.RECIPES = [
 ];
 
 window.CATEGORIES = [
+  { id: "natal", name: "Natal", emoji: "🎄" },
   { id: "pratos", name: "Pratos", emoji: "🍽️" },
   { id: "entradas", name: "Entradas e sopas", emoji: "🥣" },
   { id: "petiscos", name: "Salgados", emoji: "🥟" },

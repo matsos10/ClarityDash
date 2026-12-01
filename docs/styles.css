@@ -26,6 +26,7 @@
   --c-bolos: linear-gradient(135deg, #FBD9E3, #F0A9C0);
   --c-sobremesas: linear-gradient(135deg, #E9DDF7, #C7B2EA);
   --c-bebidas: linear-gradient(135deg, #CFEAF0, #93CFDC);
+  --c-natal: linear-gradient(135deg, #F6D6D0, #D98C7E);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -52,6 +53,7 @@
     --c-bolos: linear-gradient(135deg, #542938, #74384E);
     --c-sobremesas: linear-gradient(135deg, #3B2E55, #523F76);
     --c-bebidas: linear-gradient(135deg, #1F4550, #2A5E6B);
+    --c-natal: linear-gradient(135deg, #4A1F1C, #6B2A24);
   }
 }
 
