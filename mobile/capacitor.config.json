@@ -1,0 +1,13 @@
+{
+  "appId": "pt.claritydash.claritypass",
+  "appName": "ClarityPass",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 0 }
+  }
+}
