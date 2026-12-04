@@ -1,0 +1,32 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "fr.medecindespauvres.app"
+    compileSdk 34
+    defaultConfig {
+        applicationId "fr.medecindespauvres.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // L'application web (dossier app/ à la racine du dépôt) est embarquée dans les assets
+    sourceSets { main { assets.srcDirs += ["$buildDir/generated/www"] } }
+}
+
+def copyWeb = tasks.register("copyWeb", Copy) {
+    from("$rootDir/../app") { exclude "sw.js" }
+    into "$buildDir/generated/www/www"
+}
+tasks.named("preBuild") { dependsOn copyWeb }
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.12.1"
+}
