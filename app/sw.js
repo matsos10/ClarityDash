@@ -1,6 +1,6 @@
-const CACHE = "mdp-v1";
+const CACHE = "mdp-v2";
 const ASSETS = [
-  "./", "index.html", "css/app.css", "js/data.js", "js/app.js",
+  "./", "index.html", "css/app.css", "js/data.js", "js/livre.js", "js/app.js",
   "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"
 ];
 

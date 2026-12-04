@@ -31,6 +31,8 @@ const cat = id => CATEGORIES.find(c => c.id === id);
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const isFav = k => S.favoris.includes(k);
+const inLivre = p => LIVRE_IDS.includes(p.id);
+const malLivre = m => !!(LIVRE_MAUX[m.id] || m.livre);
 function toggleFav(k) {
   S.favoris = isFav(k) ? S.favoris.filter(f => f !== k) : [...S.favoris, k];
   save(); toast(isFav(k) ? "Ajouté aux favoris" : "Retiré des favoris"); render();
@@ -50,6 +52,7 @@ function alertesPlante(p) {
   return out;
 }
 const flagBadges = p => [
+  inLivre(p) ? `<span class="badge b-livre">📖 Livre</span>` : "",
   p.flags.includes("x") ? `<span class="badge b-ext">Externe</span>` : "",
   p.flags.includes("g") ? `<span class="badge b-warn">Grossesse ⚠</span>` : "",
   p.flags.includes("e") ? `<span class="badge b-warn">Enfant ⚠</span>` : ""
@@ -61,7 +64,7 @@ const routes = {
   techniques: vTechniques, technique: vTechnique, hygiene: vHygiene, urgences: vUrgences,
   outils: vOutils, favoris: vFavoris, journal: vJournal, pharmacie: vPharmacie, cures: vCures,
   recherche: vRecherche, calendrier: vCalendrier, mesures: vMesures, reglages: vReglages,
-  apropos: vApropos, plus: vPlus
+  apropos: vApropos, plus: vPlus, dangers: vDangers, anciennes: vAnciennes, maison: vMaison, livre: vLivre
 };
 function parse() {
   const h = location.hash.replace(/^#\/?/, "");
@@ -117,6 +120,8 @@ function vAccueil() {
       <a class="tile" href="#/pharmacie">🧺<span>Ma pharmacie</span></a>
       <a class="tile" href="#/journal">📓<span>Journal de santé</span></a>
       <a class="tile" href="#/cures">📅<span>Mes cures</span></a>
+      <a class="tile" href="#/livre">📖<span>Le livre</span></a>
+      <a class="tile" href="#/dangers">☠️<span>Plantes dangereuses</span></a>
     </div>`
   };
 }
@@ -134,7 +139,7 @@ function vMaux(r) {
     <div class="list">
       ${list.map(m => `<a class="row" href="#/mal/${m.id}">
         <span class="ico">${cat(m.cat).icone}</span>
-        <span class="grow"><strong>${m.nom}</strong><small>${m.remedes.length} remèdes · ${cat(m.cat).nom}</small></span>
+        <span class="grow"><strong>${m.nom}</strong><small>${malLivre(m) ? "📖 " : ""}${m.remedes.length} remèdes · ${cat(m.cat).nom}</small></span>
         <span class="chev">›</span></a>`).join("")}
     </div>`
   };
@@ -160,6 +165,14 @@ function remedeCard(rm, malId, i) {
   </div>`;
 }
 
+function livreCard(m) {
+  const l = LIVRE_MAUX[m.id];
+  if (!l && !m.livre) return "";
+  const prudence = (l && l.prudence) || m.prudenceLivre;
+  return `<div class="card livre"><strong>📖 Dans le livre du Dr Beauvillard</strong>
+    ${l ? `<p>${l.texte}</p>` : `<p>Ce mal est traité dans le livre ; les remèdes ci-dessous en reprennent l’esprit avec les précautions actuelles.</p>`}
+    ${prudence ? `<p class="warn">⚠ ${prudence}</p>` : ""}</div>`;
+}
 function vMal(r) {
   const m = mal(r.id); if (!m) return vMaux(r);
   const k = "mal:" + m.id;
@@ -172,6 +185,7 @@ function vMal(r) {
     </div>
     <p class="lead">${m.description}</p>
     <div class="alert"><strong>🚩 Consulter un médecin si :</strong><p>${m.alerte}</p></div>
+    ${livreCard(m)}
     <h3 class="sec">Remèdes</h3>
     ${m.remedes.map((rm, i) => remedeCard(rm, m.id, i)).join("")}
     <h3 class="sec">Hygiène & conseils</h3>
@@ -187,6 +201,7 @@ function vPlantes(r) {
   let list = PLANTES;
   if (f === "plante") list = list.filter(p => p.type === "plante");
   if (f === "foyer") list = list.filter(p => p.type === "foyer");
+  if (f === "livre") list = list.filter(inLivre);
   if (f === "stock") list = list.filter(p => S.pharmacie.includes(p.id));
   if (q) list = list.filter(p => norm(p.nom + p.latin + p.usages + p.proprietes.join()).includes(norm(q)));
   list = [...list].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
@@ -196,7 +211,7 @@ function vPlantes(r) {
     html: `
     <input class="filter" type="search" placeholder="Filtrer : nom, propriété, usage…" value="${esc(q)}"
       oninput="clearTimeout(window._fq);window._fq=setTimeout(()=>{history.replaceState(null,'','#/plantes?f=${f}&q='+encodeURIComponent(this.value));renderPlantList(this.value)},200)">
-    <div class="chips">${fl("tout", "Toutes")}${fl("plante", "🌿 Plantes")}${fl("foyer", "🏠 Du foyer")}${fl("stock", "🧺 En stock")}</div>
+    <div class="chips">${fl("tout", "Toutes")}${fl("plante", "🌿 Plantes")}${fl("foyer", "🏠 Du foyer")}${fl("livre", "📖 Du livre")}${fl("stock", "🧺 En stock")}</div>
     <div class="list" id="plist">${plantRows(list)}</div>`
   };
 }
@@ -213,6 +228,7 @@ window.renderPlantList = q => {
   let list = PLANTES;
   if (f === "plante") list = list.filter(p => p.type === "plante");
   if (f === "foyer") list = list.filter(p => p.type === "foyer");
+  if (f === "livre") list = list.filter(inLivre);
   if (f === "stock") list = list.filter(p => S.pharmacie.includes(p.id));
   if (q) list = list.filter(p => norm(p.nom + p.latin + p.usages + p.proprietes.join()).includes(norm(q)));
   $("#plist").innerHTML = plantRows([...list].sort((a, b) => a.nom.localeCompare(b.nom, "fr")));
@@ -282,8 +298,8 @@ function vTechnique(r) {
 function vHygiene() {
   return {
     title: "Hygiène de vie", back: true, tab: "plus",
-    html: `<p class="lead">Avant les remèdes, la santé se construit chaque jour. Dix principes simples de la médecine familiale.</p>
-    ${PRINCIPES.map(p => `<details class="card principe-d"><summary><span class="big">${p.icone}</span><strong>${p.titre}</strong></summary>
+    html: `<p class="lead">Avant les remèdes, la santé se construit chaque jour. Les principes de la médecine familiale ; ceux marqués 📖 viennent directement du livre.</p>
+    ${PRINCIPES.map(p => `<details class="card principe-d"><summary><span class="big">${p.icone}</span><strong>${p.titre}</strong>${p.livre ? `<span class="badge b-livre">📖</span>` : ""}</summary>
       <p>${p.texte}</p><ul class="check">${p.points.map(x => `<li>${x}</li>`).join("")}</ul></details>`).join("")}`
   };
 }
@@ -536,6 +552,7 @@ function vRecherche(r) {
   const mx = n ? MAUX.filter(m => match(m.nom + " " + m.description + " " + m.remedes.map(x => x.titre).join(" "))) : [];
   const px = n ? PLANTES.filter(p => match(p.nom + " " + p.latin + " " + p.usages + " " + p.proprietes.join(" "))) : [];
   const tx = n ? TECHNIQUES.filter(t => match(t.nom + " " + t.resume)) : [];
+  const dx = n ? DANGEREUSES.filter(d => match(d.nom + " " + d.latin)) : [];
   const sec = (t, arr, f) => arr.length ? `<h3 class="sec">${t} (${arr.length})</h3><div class="list">${arr.map(f).join("")}</div>` : "";
   return {
     title: "Recherche", back: true,
@@ -545,7 +562,54 @@ function vRecherche(r) {
     ${sec("Maux", mx, m => `<a class="row" href="#/mal/${m.id}"><span class="ico">${cat(m.cat).icone}</span><span class="grow"><strong>${m.nom}</strong><small>${cat(m.cat).nom}</small></span><span class="chev">›</span></a>`)}
     ${sec("Plantes", px, p => `<a class="row" href="#/plante/${p.id}"><span class="ico">${p.emoji}</span><span class="grow"><strong>${p.nom}</strong><small>${p.proprietes.slice(0, 3).join(", ")}</small></span><span class="chev">›</span></a>`)}
     ${sec("Techniques", tx, t => `<a class="row" href="#/technique/${t.id}"><span class="ico">${t.icone}</span><span class="grow"><strong>${t.nom}</strong></span><span class="chev">›</span></a>`)}
-    ${n && !mx.length && !px.length && !tx.length ? `<p class="empty">Aucun résultat pour « ${esc(q)} ».</p>` : ""}`
+    ${sec("Plantes dangereuses", dx, d => `<a class="row" href="#/dangers"><span class="ico">☠️</span><span class="grow"><strong>${d.nom}</strong><small>${d.risque}</small></span><span class="chev">›</span></a>`)}
+    ${n && !mx.length && !px.length && !tx.length && !dx.length ? `<p class="empty">Aucun résultat pour « ${esc(q)} ».</p>` : ""}`
+  };
+}
+
+/* ---------- LIVRE ---------- */
+function vLivre() {
+  const nm = MAUX.filter(malLivre).length, np = PLANTES.filter(inLivre).length;
+  const L = (h, i, t, s) => `<a class="row" href="${h}"><span class="ico">${i}</span><span class="grow"><strong>${t}</strong><small>${s}</small></span><span class="chev">›</span></a>`;
+  return {
+    title: "Le livre", back: true, tab: "plus",
+    html: `<div class="card livre">
+      <strong>📖 Le Médecin des pauvres — Dr Beauvillard</strong>
+      <p>Un guide de médecine familiale du début du XXe siècle, maintes fois réédité, qui voulait mettre la santé à la portée de tous avec les herbes des champs et des jardins et une bonne hygiène de vie.</p>
+      <p>Il se compose d’une introduction illustrée de planches de plantes et de champignons, d’une partie sur l’hygiène, d’un herbier d’environ 80 plantes, d’un dictionnaire des maladies, de remèdes pour les animaux domestiques et de recettes utiles pour la maison.</p>
+    </div>
+    <h3 class="sec">Dans l’application</h3>
+    <div class="list">
+      ${L("#/maux", "🩺", nm + " maux", "avec le résumé de ce que dit le livre")}
+      ${L("#/plantes?f=livre", "🌿", np + " plantes du livre", "monographies avec précautions actuelles")}
+      ${L("#/hygiene", "🌞", "Hygiène de vie", "les principes du livre et d’aujourd’hui")}
+      ${L("#/maison", "🏠", "Recettes de la maison", MAISON.length + " astuces")}
+      ${L("#/dangers", "☠️", "Plantes dangereuses", DANGEREUSES.length + " plantes illustrées ou citées")}
+      ${L("#/anciennes", "🚫", "Remèdes d’autrefois à éviter", ANCIENNES.length + " pratiques dépassées")}
+    </div>
+    <div class="alert soft"><strong>Ce qui n’est pas repris</strong><p>Les remèdes pour les animaux (à voir avec un vétérinaire), les produits commerciaux vantés par les éditeurs, et les plantes toxiques que le livre employait encore.</p></div>`
+  };
+}
+function vDangers() {
+  return {
+    title: "Plantes dangereuses", back: true, tab: "plus",
+    html: `<div class="alert"><strong>Ne jamais cueillir ni consommer ces plantes.</strong><p>Plusieurs figurent dans les planches du livre ou dans ses recettes d’époque. En cas d’ingestion, même minime : appeler le 15 ou le centre antipoison, ne pas faire vomir, garder un morceau de la plante.</p></div>
+    <div class="list">${DANGEREUSES.map(d => `<div class="row"><span class="ico">☠️</span><span class="grow"><strong>${d.nom}</strong><small><i>${d.latin}</i></small><span class="desc">${d.risque}</span></span></div>`).join("")}</div>
+    <a class="btn full" href="tel:15" style="margin-top:12px">📞 Appeler le 15</a>`
+  };
+}
+function vAnciennes() {
+  return {
+    title: "Remèdes d’autrefois à éviter", back: true, tab: "plus",
+    html: `<p class="lead">Le livre date d’une époque où l’on ignorait la toxicité de certains produits. Voici ce qu’il conseillait et qu’il ne faut plus faire.</p>
+    ${ANCIENNES.map(a => `<div class="card"><strong>🚫 ${a.titre}</strong><p class="muted">${a.pourquoi}</p></div>`).join("")}`
+  };
+}
+function vMaison() {
+  return {
+    title: "Recettes de la maison", back: true, tab: "plus",
+    html: `<p class="lead">Les « recettes d’une véritable utilité journalière » de la fin du livre, choisies et mises à jour.</p>
+    ${MAISON.map(m => `<details class="card principe-d"><summary><span class="big">${m.icone}</span><strong>${m.titre}</strong></summary><p>${m.texte}</p></details>`).join("")}`
   };
 }
 
@@ -556,7 +620,11 @@ function vPlus() {
     title: "Plus", tab: "plus",
     html: `<div class="list">
       ${L("#/urgences", "🚨", "Urgences", "Signes d’alerte, numéros")}
-      ${L("#/hygiene", "🌞", "Hygiène de vie", "Les 10 principes")}
+      ${L("#/livre", "📖", "Le livre du Dr Beauvillard", "Ce que l’application en reprend")}
+      ${L("#/hygiene", "🌞", "Hygiène de vie", PRINCIPES.length + " principes")}
+      ${L("#/dangers", "☠️", "Plantes dangereuses", "À reconnaître et ne jamais utiliser")}
+      ${L("#/anciennes", "🚫", "Remèdes d’autrefois à éviter", "Ce que le livre conseillait, à ne plus faire")}
+      ${L("#/maison", "🏠", "Recettes de la maison", "Astuces pratiques du livre")}
       ${L("#/favoris", "★", "Favoris", S.favoris.length + " élément(s)")}
       ${L("#/pharmacie", "🧺", "Ma pharmacie", S.pharmacie.length + " en stock")}
       ${L("#/journal", "📓", "Journal de santé", S.journal.length + " entrée(s)")}
@@ -611,7 +679,7 @@ function vApropos() {
     html: `<div class="card">
       <h3>Le Médecin des pauvres</h3>
       <p>Application de médecine familiale inspirée de l’esprit de l’ouvrage du Dr Beauvillard : se soigner avec des ressources simples, naturelles et à la portée de tous, et accorder une place centrale à l’hygiène de vie.</p>
-      <p>Les fiches sont rédigées et reformulées pour l’application, et complétées des précautions et contre-indications actuelles. Elles ne reproduisent pas le texte du livre.</p>
+      <p>Les recettes du livre sont résumées et reformulées pour l’application, et complétées des précautions et contre-indications actuelles. Elles ne reproduisent pas le texte du livre. Les méthodes devenues dangereuses ne sont pas conseillées : elles sont listées à part pour information.</p>
       <p class="muted small">${MAUX.length} maux · ${PLANTES.length} plantes et remèdes · ${TECHNIQUES.length} techniques · ${PRINCIPES.length} principes</p>
     </div>
     <div class="alert"><strong>Avertissement</strong><p>${AVERTISSEMENT}</p></div>`

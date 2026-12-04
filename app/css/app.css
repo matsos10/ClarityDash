@@ -191,3 +191,9 @@ textarea { min-height: 70px; resize: vertical; }
 .modal-box { background: var(--surface); border-radius: 18px; padding: 22px; max-width: 420px; text-align: center; }
 .modal-box h2 { margin: 6px 0 10px; }
 .modal-box p { text-align: left; font-size: .93rem; }
+
+.b-livre { background: #f3e6c8; color: #6b4a12; }
+[data-theme="dark"] .b-livre { background: #3a3020; color: #e8cf96; }
+.card.livre { border-left: 4px solid #b8892e; background: linear-gradient(0deg, var(--surface), var(--surface)); }
+.card.livre p { font-size: .93rem; }
+.row .desc { display: block; font-size: .85rem; color: var(--text); margin-top: 2px; }
