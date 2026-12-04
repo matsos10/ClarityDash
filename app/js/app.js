@@ -18,7 +18,15 @@ function load() {
   try { return Object.assign({}, defaultState, JSON.parse(localStorage.getItem(STORE_KEY)) || {}); }
   catch { return { ...defaultState }; }
 }
-function save() { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {} }
+function askConfirm(msg, fn) {
+  const m = $("#modal");
+  m.innerHTML = `<div class="modal-box"><p>${msg}</p><div class="actions" style="justify-content:center">
+    <button class="btn ghost" id="cNo">Annuler</button><button class="btn" id="cYes">Confirmer</button></div></div>`;
+  m.hidden = false;
+  $("#cNo").onclick = () => { m.hidden = true; };
+  $("#cYes").onclick = () => { m.hidden = true; fn(); };
+}
 
 /* ================= UTILITAIRES ================= */
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -490,7 +498,7 @@ window.addJournal = ev => {
   S.journal.push({ id: uid(), date: f.get("date"), mal: f.get("mal"), remede: f.get("remede").trim(), intensite: +f.get("intensite"), note: f.get("note").trim() });
   save(); toast("Entrée enregistrée"); render();
 };
-window.delJournal = id => { if (confirm("Supprimer cette entrée ?")) { S.journal = S.journal.filter(e => e.id !== id); save(); render(); } };
+window.delJournal = id => askConfirm("Supprimer cette entrée ?", () => { S.journal = S.journal.filter(e => e.id !== id); save(); render(); });
 window.logRemede = (malId, i) => {
   const rm = mal(malId).remedes[i];
   S.journal.push({ id: uid(), date: today(), mal: malId, remede: rm.titre, intensite: 5, note: "" });
@@ -541,7 +549,7 @@ window.checkCure = id => {
   c.coches = c.coches.includes(d) ? c.coches.filter(x => x !== d) : [...c.coches, d];
   save(); render();
 };
-window.delCure = id => { if (confirm("Supprimer cette cure ?")) { S.cures = S.cures.filter(c => c.id !== id); save(); render(); } };
+window.delCure = id => askConfirm("Supprimer cette cure ?", () => { S.cures = S.cures.filter(c => c.id !== id); save(); render(); });
 
 /* ---------- RECHERCHE ---------- */
 function vRecherche(r) {
@@ -655,12 +663,17 @@ function vReglages() {
     <h3 class="sec">Mes données</h3>
     <div class="card">
       <p class="muted small">Tout reste sur cet appareil. Exportez pour sauvegarder ou changer de téléphone.</p>
-      <button class="btn ghost full" onclick="exportData()">⬇️ Exporter (JSON)</button>
+      <button class="btn ghost full" onclick="exportData()">⬇️ Exporter (fichier)</button>
+      <button class="btn ghost full" onclick="copyData()">📋 Copier mes données</button>
       <label class="btn ghost full">⬆️ Importer<input type="file" accept="application/json" hidden onchange="importData(this.files[0])"></label>
       <button class="btn danger full" onclick="resetData()">Tout effacer</button>
     </div>`
   };
 }
+window.copyData = () => {
+  const txt = JSON.stringify(S);
+  navigator.clipboard.writeText(txt).then(() => toast("Données copiées"), () => toast("Copie refusée par le navigateur"));
+};
 window.exportData = () => {
   const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
@@ -672,7 +685,7 @@ window.importData = file => {
   file.text().then(t => { S = Object.assign({}, defaultState, JSON.parse(t)); save(); applyTheme(); toast("Données importées"); render(); })
     .catch(() => toast("Fichier invalide"));
 };
-window.resetData = () => { if (confirm("Effacer toutes vos données (favoris, journal, cures…) ?")) { localStorage.removeItem(STORE_KEY); S = load(); S.accepte = true; save(); render(); } };
+window.resetData = () => askConfirm("Effacer toutes vos données (favoris, journal, cures…) ?", () => { try { localStorage.removeItem(STORE_KEY); } catch {} S = { ...defaultState, profil: { grossesse: false, enfant: false }, accepte: true }; save(); render(); });
 function vApropos() {
   return {
     title: "À propos", back: true, tab: "plus",
@@ -710,4 +723,4 @@ window.goBack = () => (history.length > 1 ? history.back() : (location.hash = "#
 applyTheme();
 render();
 if (!S.accepte) showDisclaimer();
-if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js");
+try { if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {}); } catch {}
