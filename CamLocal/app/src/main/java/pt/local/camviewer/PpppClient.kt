@@ -81,6 +81,10 @@ class PpppClient(
     @Volatile private var running = true
     @Volatile private var lastRx = System.currentTimeMillis()
     private var seq = 0
+    @Volatile private var ready = false
+    private var rdySent = 0L
+    private var rdyTries = 0
+    private val startedAt = System.currentTimeMillis()
     private var ticket = ByteArray(4)
     private val unacked = ConcurrentHashMap<Int, Pair<Long, ByteArray>>()
 
@@ -94,8 +98,8 @@ class PpppClient(
         sock.soTimeout = 300
         Thread(::readLoop, "pppp-rx").start()
         Thread(::timerLoop, "pppp-timer").start()
-        send(Pppp.p2pRdy(target.device))
-        listener.onStatus("A ligar a ${target.device.id}…")
+        sendRdy()
+        listener.onStatus("A ligar a ${target.device.id} (${target.addr.address.hostAddress})…")
     }
 
     fun stop() {
@@ -103,6 +107,12 @@ class PpppClient(
         runCatching { send(Pppp.close()) }
         running = false
         sock.close()
+    }
+
+    private fun sendRdy() {
+        rdyTries++
+        rdySent = System.currentTimeMillis()
+        send(Pppp.p2pRdy(target.device))
     }
 
     @Synchronized private fun nextSeq() = seq++.and(0xffff)
@@ -131,6 +141,17 @@ class PpppClient(
         while (running) {
             try { Thread.sleep(300) } catch (_: InterruptedException) { break }
             val now = System.currentTimeMillis()
+            if (!ready) {
+                if (now - rdySent > 1000) {
+                    sendRdy()
+                    listener.onStatus("A ligar a ${target.device.id} (${target.addr.address.hostAddress}), tentativa $rdyTries…")
+                }
+                if (now - startedAt > 12_000) {
+                    listener.onClosed("A câmara não aceitou a ligação (outra app/ligação ativa?).")
+                    stop(); break
+                }
+                continue
+            }
             if (now - lastRx > 600) send(Pppp.alive())
             if (now - lastRx > 10_000) {
                 listener.onClosed("Sem resposta da câmara.")
@@ -164,7 +185,9 @@ class PpppClient(
             when (cmd) {
                 Pppp.ALIVE -> { lastRx = System.currentTimeMillis(); send(Pppp.aliveAck()) }
                 Pppp.ALIVE_ACK -> lastRx = System.currentTimeMillis()
-                Pppp.P2P_RDY -> synchronized(this) {
+                Pppp.P2P_RDY -> if (!ready) synchronized(this) {
+                    ready = true
+                    lastRx = System.currentTimeMillis()
                     listener.onStatus("A autenticar…")
                     sendControl(Pppp.usrChk(user, pass, nextSeq(), ticket))
                 }
