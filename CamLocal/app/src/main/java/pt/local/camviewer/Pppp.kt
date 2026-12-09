@@ -65,6 +65,7 @@ object Pppp {
 
     // ---- pacotes ----
     fun lanSearch() = simple(LAN_SEARCH)
+    fun lanSearchExt() = simple(0xf132)
     fun alive() = simple(ALIVE)
     fun aliveAck() = simple(ALIVE_ACK)
     fun close() = simple(CLOSE)

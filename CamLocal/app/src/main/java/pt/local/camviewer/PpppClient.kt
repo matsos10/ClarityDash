@@ -30,7 +30,9 @@ object PpppDiscovery {
         DatagramSocket().use { s ->
             s.broadcast = true
             s.soTimeout = 250
-            val pkt = Pppp.lanSearch()
+            // Algumas versões de firmware só respondem a LanSearchExt ou na porta 32100.
+            val pkts = listOf(Pppp.lanSearch(), Pppp.lanSearchExt())
+            val ports = listOf(Pppp.PORT, 32100)
             val buf = ByteArray(1500)
             val end = System.currentTimeMillis() + timeoutMs
             var nextSend = 0L
@@ -38,7 +40,8 @@ object PpppDiscovery {
                 if (System.currentTimeMillis() >= nextSend) {
                     for (t in targets) {
                         try {
-                            s.send(DatagramPacket(pkt, pkt.size, InetAddress.getByName(t), Pppp.PORT))
+                            val a = InetAddress.getByName(t)
+                            for (pkt in pkts) for (port in ports) s.send(DatagramPacket(pkt, pkt.size, a, port))
                         } catch (e: Exception) {
                             if (!t.last().isDigit() || t.endsWith(".255") || t == targets.first())
                                 log("envio para $t falhou: ${e.javaClass.simpleName} ${e.message}")
