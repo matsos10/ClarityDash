@@ -137,9 +137,11 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val ysx = withContext(Dispatchers.IO) { PpppDiscovery.discover(PpppDiscovery.targets(ip, gw), 5000) }
             status.text = "A procurar câmaras RTSP em $ip/24…"
-            val rtsp = LanScanner.scan(ip) { p -> runOnUiThread { status.text = "A procurar RTSP… $p%" } }
+            var scanning = true
+            val rtsp = LanScanner.scan(ip) { p -> runOnUiThread { if (scanning) status.text = "A procurar RTSP… $p%" } }
+            scanning = false
             if (ysx.isEmpty() && rtsp.isEmpty()) {
-                status.text = "Nenhuma câmara encontrada. Usa \"Diagnóstico\" e envia o resultado."
+                status.text = "Procura terminada: nenhuma câmara encontrada em $ip/24."
                 return@launch
             }
             status.text = "${ysx.size + rtsp.size} encontrada(s)."
