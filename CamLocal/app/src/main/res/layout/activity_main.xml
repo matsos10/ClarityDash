@@ -32,6 +32,12 @@
         android:layout_height="wrap_content"
         android:text="Ligar à rede Wi-Fi da câmara" />
 
+    <Button
+        android:id="@+id/btnDiag"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Diagnóstico" />
+
     <TextView
         android:id="@+id/txtStatus"
         android:layout_width="match_parent"

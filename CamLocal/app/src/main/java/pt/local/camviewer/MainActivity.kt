@@ -45,12 +45,33 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnAdd).setOnClickListener { editDialog(null) }
         findViewById<Button>(R.id.btnScan).setOnClickListener { scan() }
+        findViewById<Button>(R.id.btnDiag).setOnClickListener { diagnose() }
         btnAp = findViewById(R.id.btnAp)
         btnAp.setOnClickListener { if (CameraWifi.network != null) disconnectAp() else apDialog() }
         updateApButton()
     }
 
     private lateinit var btnAp: Button
+
+    private fun diagnose() {
+        status.text = "Diagnóstico em curso (~1 min)…"
+        lifecycleScope.launch {
+            val report = Diagnostics.run(this@MainActivity) { m -> runOnUiThread { status.text = m } }
+            status.text = "Diagnóstico concluído."
+            val tv = TextView(this@MainActivity).apply {
+                text = report; setTextIsSelectable(true); setPadding(40, 30, 40, 10); textSize = 13f
+            }
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("Diagnóstico")
+                .setView(android.widget.ScrollView(this@MainActivity).apply { addView(tv) })
+                .setPositiveButton("Copiar") { _, _ ->
+                    val cb = getSystemService(android.content.ClipboardManager::class.java)
+                    cb.setPrimaryClip(android.content.ClipData.newPlainText("diag", report))
+                }
+                .setNegativeButton("Fechar", null)
+                .show()
+        }
+    }
 
     private fun updateApButton() {
         btnAp.text = if (CameraWifi.network != null) "Desligar da rede da câmara" else "Ligar à rede Wi-Fi da câmara"
