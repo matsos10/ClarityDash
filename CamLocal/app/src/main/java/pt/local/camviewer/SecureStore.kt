@@ -28,25 +28,39 @@ class SecureStore(context: Context) {
         return gen.generateKey()
     }
 
-    fun load(): List<Camera> {
-        val blob = prefs.getString("data", null) ?: return emptyList()
+    private fun getEnc(name: String): String? {
+        val blob = prefs.getString(name, null) ?: return null
         return try {
             val raw = Base64.decode(blob, Base64.NO_WRAP)
             val iv = raw.copyOfRange(0, 12)
             val c = Cipher.getInstance("AES/GCM/NoPadding")
             c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, iv))
-            Camera.listFromJson(String(c.doFinal(raw, 12, raw.size - 12), Charsets.UTF_8))
+            String(c.doFinal(raw, 12, raw.size - 12), Charsets.UTF_8)
         } catch (e: Exception) {
-            emptyList()
+            null
         }
     }
 
-    fun save(list: List<Camera>) {
+    private fun putEnc(name: String, value: String) {
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.ENCRYPT_MODE, key())
-        val enc = c.doFinal(Camera.listToJson(list).toByteArray(Charsets.UTF_8))
-        prefs.edit().putString("data", Base64.encodeToString(c.iv + enc, Base64.NO_WRAP)).apply()
+        val enc = c.doFinal(value.toByteArray(Charsets.UTF_8))
+        prefs.edit().putString(name, Base64.encodeToString(c.iv + enc, Base64.NO_WRAP)).apply()
     }
+
+    fun load(): List<Camera> =
+        getEnc("data")?.let { runCatching { Camera.listFromJson(it) }.getOrNull() } ?: emptyList()
+
+    fun save(list: List<Camera>) = putEnc("data", Camera.listToJson(list))
+
+    /** Nome e palavra-passe da rede Wi-Fi própria da câmara (modo hotspot/AP). */
+    fun loadAp(): Pair<String, String> {
+        val o = getEnc("ap")?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
+        return (o?.optString("ssid") ?: "") to (o?.optString("pass") ?: "")
+    }
+
+    fun saveAp(ssid: String, pass: String) =
+        putEnc("ap", org.json.JSONObject().put("ssid", ssid).put("pass", pass).toString())
 
     private companion object { const val ALIAS = "camlocal_store" }
 }

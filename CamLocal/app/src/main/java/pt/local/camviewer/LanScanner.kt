@@ -22,6 +22,12 @@ object LanScanner {
 
     fun localIpv4(context: Context): String? {
         val cm = context.getSystemService(ConnectivityManager::class.java)
+        CameraWifi.network?.let { camNet ->
+            return cm.getLinkProperties(camNet)?.linkAddresses
+                ?.map { it.address }
+                ?.firstOrNull { it is Inet4Address && LanGuard.isPrivateLan(it.hostAddress ?: "") }
+                ?.hostAddress
+        }
         val net = cm.activeNetwork ?: return null
         val caps = cm.getNetworkCapabilities(net) ?: return null
         if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&

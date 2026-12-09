@@ -26,6 +26,12 @@
             android:text="Adicionar" />
     </LinearLayout>
 
+    <Button
+        android:id="@+id/btnAp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ligar à rede Wi-Fi da câmara" />
+
     <TextView
         android:id="@+id/txtStatus"
         android:layout_width="match_parent"

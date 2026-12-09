@@ -45,6 +45,49 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnAdd).setOnClickListener { editDialog(null) }
         findViewById<Button>(R.id.btnScan).setOnClickListener { scan() }
+        btnAp = findViewById(R.id.btnAp)
+        btnAp.setOnClickListener { if (CameraWifi.network != null) disconnectAp() else apDialog() }
+        updateApButton()
+    }
+
+    private lateinit var btnAp: Button
+
+    private fun updateApButton() {
+        btnAp.text = if (CameraWifi.network != null) "Desligar da rede da câmara" else "Ligar à rede Wi-Fi da câmara"
+    }
+
+    private fun disconnectAp() {
+        CameraWifi.disconnect(this)
+        updateApButton()
+        status.text = "Desligado da rede da câmara."
+    }
+
+    private fun apDialog() {
+        if (!CameraWifi.supported) {
+            Toast.makeText(this, "Requer Android 10 ou superior.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val (savedSsid, savedPass) = store.loadAp()
+        val v = LayoutInflater.from(this).inflate(R.layout.dialog_ap, null)
+        val ssid = v.findViewById<EditText>(R.id.edSsid).apply { setText(savedSsid) }
+        val pass = v.findViewById<EditText>(R.id.edApPass).apply { setText(savedPass) }
+        AlertDialog.Builder(this)
+            .setTitle("Rede Wi-Fi da câmara")
+            .setView(v)
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Ligar") { _, _ ->
+                val s = ssid.text.toString().trim()
+                val p = pass.text.toString()
+                store.saveAp(s, p)
+                status.text = "A ligar à rede da câmara… (aceita o pedido do Android)"
+                CameraWifi.connect(this, s, p) { ok, msg ->
+                    runOnUiThread {
+                        status.text = msg
+                        updateApButton()
+                        if (ok) scan()
+                    }
+                }
+            }.show()
     }
 
     private fun persist() {

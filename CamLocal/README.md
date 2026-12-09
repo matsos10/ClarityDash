@@ -12,6 +12,11 @@ App Android que mostra o vídeo das câmaras A9 (CamHi / YsxLite) **diretamente 
 2. **Procurar na rede** → escolher o IP encontrado → preencher utilizador/palavra-passe (CamHi por omissão: `admin` / `admin`).
 3. Caminho: `/11` (qualidade alta) ou `/12` (baixa). Se não funcionar, experimentar os outros da lista.
 
+## Câmara com rede Wi-Fi própria (modo hotspot)
+**Ligar à rede Wi-Fi da câmara** (Android 10+): a app liga-se à rede da câmara só para si, e o telemóvel mantém internet pelos dados móveis. Depois, **Procurar na rede** encontra a câmara.
+
+Alternativa: na app oficial (CamHi/YsxLite), configurar a câmara para entrar no Wi-Fi de casa; aí funciona sem este modo.
+
 ## Limitação
 Algumas A9 baratas só falam o protocolo P2P proprietário da app e não têm RTSP. Se a pesquisa não encontrar nada, a câmara não expõe stream local e esta app não a consegue ler.
 
