@@ -30,5 +30,10 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:theme="@style/Theme.CamLocal.Fullscreen" />
+        <activity
+            android:name=".YsxPlayerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:theme="@style/Theme.CamLocal.Fullscreen" />
     </application>
 </manifest>

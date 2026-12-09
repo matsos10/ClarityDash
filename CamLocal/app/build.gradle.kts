@@ -35,4 +35,5 @@ dependencies {
     implementation("androidx.media3:media3-ui:$media3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    testImplementation("junit:junit:4.13.2")
 }

@@ -46,7 +46,12 @@ object Diagnostics {
         val b = LanGuard.parseIpv4(ip)!!
         val bcast = "${b[0]}.${b[1]}.${b[2]}.255"
         val targets = listOfNotNull(gw, bcast, "255.255.255.255").distinct()
-        sb.appendLine("\nUDP:")
+        sb.appendLine("\nYsxLite (UDP 32108):")
+        val log = StringBuilder()
+        val ysx = withContext(Dispatchers.IO) { PpppDiscovery.discover(PpppDiscovery.targets(ip, gw), 6000) { log.appendLine("  $it") } }
+        if (ysx.isEmpty()) sb.appendLine("  sem resposta")
+        sb.append(log)
+        sb.appendLine("\nOutros UDP:")
         sb.append(udpProbe(targets))
 
         // TCP em todos os hosts da /24

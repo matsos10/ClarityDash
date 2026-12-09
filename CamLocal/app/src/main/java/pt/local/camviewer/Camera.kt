@@ -14,7 +14,12 @@ data class Camera(
     val pass: String = "",
     val path: String = "/11",
     val tcp: Boolean = true,
+    /** "rtsp" ou "ysx" (protocolo P2P local da app YsxLite). */
+    val kind: String = KIND_RTSP,
+    val devId: String = "",
 ) {
+    val isYsx get() = kind == KIND_YSX
+
     fun rtspUri(): Uri {
         require(LanGuard.isPrivateLan(host)) { "Endereço fora da rede local recusado" }
         val auth = if (user.isNotEmpty()) "${Uri.encode(user)}:${Uri.encode(pass)}@" else ""
@@ -25,10 +30,14 @@ data class Camera(
     fun toJson(): JSONObject = JSONObject()
         .put("id", id).put("name", name).put("host", host).put("port", port)
         .put("user", user).put("pass", pass).put("path", path).put("tcp", tcp)
+        .put("kind", kind).put("devId", devId)
 
-    override fun toString() = "$name  ($host:$port$path)"
+    override fun toString() = if (isYsx) "$name  (YsxLite $devId)" else "$name  ($host:$port$path)"
 
     companion object {
+        const val KIND_RTSP = "rtsp"
+        const val KIND_YSX = "ysx"
+
         /** Caminhos RTSP habituais em câmaras CamHi / YsxLite e clones. */
         val COMMON_PATHS = listOf(
             "/11", "/12",                         // CamHi (HiSilicon): principal / secundário
@@ -43,6 +52,7 @@ data class Camera(
             id = o.getString("id"), name = o.getString("name"), host = o.getString("host"),
             port = o.getInt("port"), user = o.optString("user"), pass = o.optString("pass"),
             path = o.optString("path", "/11"), tcp = o.optBoolean("tcp", true),
+            kind = o.optString("kind", KIND_RTSP), devId = o.optString("devId"),
         )
 
         fun listToJson(list: List<Camera>) = JSONArray().apply { list.forEach { put(it.toJson()) } }.toString()
