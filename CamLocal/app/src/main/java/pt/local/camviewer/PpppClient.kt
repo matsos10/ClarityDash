@@ -16,8 +16,11 @@ object PpppDiscovery {
         val out = mutableListOf<String>()
         extra?.takeIf { LanGuard.isPrivateLan(it) }?.let { out += it }
         gateway?.takeIf { LanGuard.isPrivateLan(it) }?.let { out += it }
-        selfIp?.let { LanGuard.parseIpv4(it) }?.let { out += "${it[0]}.${it[1]}.${it[2]}.255" }
+        val b = selfIp?.let { LanGuard.parseIpv4(it) }
+        b?.let { out += "${it[0]}.${it[1]}.${it[2]}.255" }
         out += "255.255.255.255"
+        // Alguns routers filtram broadcast: pergunta também a cada endereço da /24, um a um.
+        b?.let { for (i in 1..254) out += "${it[0]}.${it[1]}.${it[2]}.$i" }
         return out.distinct()
     }
 
@@ -37,7 +40,8 @@ object PpppDiscovery {
                         try {
                             s.send(DatagramPacket(pkt, pkt.size, InetAddress.getByName(t), Pppp.PORT))
                         } catch (e: Exception) {
-                            log("envio para $t falhou: ${e.javaClass.simpleName} ${e.message}")
+                            if (!t.last().isDigit() || t.endsWith(".255") || t == targets.first())
+                                log("envio para $t falhou: ${e.javaClass.simpleName} ${e.message}")
                         }
                     }
                     nextSend = System.currentTimeMillis() + 700
