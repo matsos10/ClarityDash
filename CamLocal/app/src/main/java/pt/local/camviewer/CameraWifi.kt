@@ -33,8 +33,8 @@ object CameraWifi {
 
         val spec = WifiNetworkSpecifier.Builder().apply {
             // Sem nome: o Android mostra a lista de redes para escolher a da câmara.
-            if (ssid.isBlank()) setSsidPattern(PatternMatcher("", PatternMatcher.PATTERN_PREFIX))
-            else setSsid(ssid)
+            // Prefixo em vez de nome exato: tolera espaços/caracteres invisíveis no nome da rede.
+            setSsidPattern(PatternMatcher(ssid.trim(), PatternMatcher.PATTERN_PREFIX))
             if (pass.isNotEmpty()) setWpa2Passphrase(pass)
         }.build()
 
@@ -52,7 +52,9 @@ object CameraWifi {
             }
             override fun onUnavailable() {
                 callback = null
-                onResult(false, "Não foi possível ligar à rede da câmara.")
+                if (useExisting(context)) onResult(true, "Ligado à rede da câmara (já ligada no Android).")
+                else onResult(false, "Não foi possível ligar. Alternativa: liga-te à rede da câmara nas definições " +
+                    "de Wi-Fi do Android (aceita \"manter ligação sem internet\") e volta aqui.")
             }
             override fun onLost(n: Network) {
                 if (network == n) { network = null; cm.bindProcessToNetwork(null) }
@@ -61,6 +63,23 @@ object CameraWifi {
         }
         callback = cb
         cm.requestNetwork(request, cb)
+    }
+
+    /**
+     * Se o telemóvel já está ligado (pelas definições do Android) a um Wi-Fi sem internet — a rede da câmara —
+     * usa essa rede só nesta app; o resto do telemóvel continua a usar os dados móveis.
+     */
+    fun useExisting(context: Context): Boolean {
+        val cm = context.getSystemService(ConnectivityManager::class.java)
+        @Suppress("DEPRECATION")
+        val n = cm.allNetworks.firstOrNull { net ->
+            val c = cm.getNetworkCapabilities(net) ?: return@firstOrNull false
+            c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+                !c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        } ?: return false
+        network = n
+        cm.bindProcessToNetwork(n)
+        return true
     }
 
     fun disconnect(context: Context) {

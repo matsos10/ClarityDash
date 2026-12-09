@@ -126,6 +126,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun scan() {
+        if (CameraWifi.network == null && CameraWifi.useExisting(this)) updateApButton()
         val (ip, gw) = NetInfo.current(this)
         if (ip == null) {
             Toast.makeText(this, "Liga o telemóvel ao Wi-Fi onde está a câmara.", Toast.LENGTH_LONG).show()
