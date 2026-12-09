@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <EditText android:id="@+id/edName" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="Nome (ex.: Sala)" android:inputType="text" />
+        <EditText android:id="@+id/edHost" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="IP local (ex.: 192.168.1.50)" android:inputType="text" />
+        <EditText android:id="@+id/edPort" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="Porta RTSP" android:inputType="number" android:text="554" />
+        <EditText android:id="@+id/edUser" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="Utilizador (CamHi: admin)" android:inputType="text" />
+        <EditText android:id="@+id/edPass" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="Palavra-passe" android:inputType="textPassword" />
+        <AutoCompleteTextView android:id="@+id/edPath" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="Caminho do stream" android:completionThreshold="0"
+            android:inputType="text" android:text="/11" />
+        <CheckBox android:id="@+id/chkTcp" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:checked="true" android:text="RTSP por TCP (mais estável)" />
+    </LinearLayout>
+</ScrollView>
