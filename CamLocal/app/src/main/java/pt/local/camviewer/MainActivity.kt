@@ -28,6 +28,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         store = SecureStore(this)
+        title = "CamLocal v" + packageManager.getPackageInfo(packageName, 0).versionName
         status = findViewById(R.id.txtStatus)
         cams = store.load().toMutableList()
 
