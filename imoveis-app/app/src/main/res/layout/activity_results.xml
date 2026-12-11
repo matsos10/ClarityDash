@@ -79,4 +79,14 @@
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:visibility="gone" />
     </FrameLayout>
+
+    <Button
+        android:id="@+id/loadMore"
+        style="?attr/materialButtonOutlinedStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="8dp"
+        android:text="Carregar mais resultados"
+        android:visibility="gone" />
 </LinearLayout>

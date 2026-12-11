@@ -5,6 +5,20 @@
     var BAD = /(javascript:|mailto:|tel:|\/login|\/registo|\/register|\/conta|\/account|favorit|\/ajuda|\/help|contact|politica|privacidade|cookies|termos|publicar|anunciar|facebook\.|instagram\.|twitter\.|x\.com|linkedin\.|youtube\.|whatsapp|google\.)/i;
 
     function abs(u) { try { return new URL(u, location.href).href.split('#')[0]; } catch (e) { return null; } }
+    function baseDomain(h) { var p = h.replace(/^www\./, '').split('.'); return p.slice(-2).join('.'); }
+    var SITES = [baseDomain(location.hostname)].concat(cfg.allow ? String(cfg.allow).split(',') : []);
+    // Ligações de contagem/publicidade com o destino num parâmetro (ex.: Casa Sapo "counter.aspx?...&l=https://...")
+    function unwrap(u) {
+      try {
+        var x = new URL(u);
+        var keys = ['l', 'url', 'u', 'redirect', 'dest', 'destination', 'target'];
+        for (var i = 0; i < keys.length; i++) {
+          var v = x.searchParams.get(keys[i]);
+          if (v && /^https?:\/\//.test(v)) return v.split('#')[0];
+        }
+      } catch (e) { }
+      return u;
+    }
     function txt(el) { return el ? (el.innerText || el.textContent || '').replace(/[ \t ]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim() : ''; }
     function q(el, sel) { try { return sel ? el.querySelector(sel) : null; } catch (e) { return null; } }
     function first(s) { return s ? s.split(',')[0].trim().split(' ')[0] : null; }
@@ -29,7 +43,16 @@
       if (!h || h === '#' || BAD.test(h)) return null;
       var u = abs(h);
       if (!u || !/^https?:/.test(u)) return null;
-      try { var p = new URL(u); if (p.pathname.length < 3 && !p.search) return null; if (p.href === location.href) return null; } catch (e) { return null; }
+      u = unwrap(u);
+      try {
+        var p = new URL(u);
+        if (p.pathname.length < 3 && !p.search) return null;
+        if (p.href === location.href) return null;
+        if (SITES.indexOf(baseDomain(p.hostname)) < 0) return null;
+        if (p.hostname === location.hostname && p.pathname === location.pathname) return null;
+        ['utm_source', 'utm_medium', 'utm_content', 'utm_campaign', 'search_reason', 'reason', 'g3pid'].forEach(function (k) { p.searchParams.delete(k); });
+        u = p.href;
+      } catch (e) { return null; }
       return u;
     }
 
@@ -58,6 +81,12 @@
       return t.slice(0, 160);
     }
 
+    function loc(el) {
+      var l = q(el, cfg.location) || el.querySelector('[class*="location" i],[class*="localiza" i],[class*="address" i],[class*="morada" i],[data-testid*="location" i],[data-cy*="location" i]');
+      var t = txt(l).split('\n')[0];
+      return t && t.length < 150 ? t : '';
+    }
+
     function add(card, url, a) {
       if (!url || seen[url]) return;
       var t = txt(card);
@@ -65,7 +94,106 @@
       seen[url] = 1;
       var p = cfg.price ? txt(q(card, cfg.price)) : '';
       if (!PRICE.test(p)) { var m = PRICE.exec(t); p = m ? m[0] : p; }
-      out.push({ url: url, title: title(card, a), price: p, text: t.slice(0, 800), image: img(card) });
+      out.push({ url: url, title: title(card, a), price: p, text: t.slice(0, 800), image: img(card), location: loc(card) });
+    }
+
+    function nextData() {
+      var s = document.getElementById('__NEXT_DATA__');
+      if (!s) return null;
+      try { return JSON.parse(s.textContent); } catch (e) { return null; }
+    }
+    function get(o, path) { return path.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
+    function finish(extra) {
+      var r = { title: document.title, url: location.href, blocked: false, items: out.slice(0, 200) };
+      for (var k in extra || {}) r[k] = extra[k];
+      return JSON.stringify(r);
+    }
+    var ROOMS = { ZERO: 0, ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5, SIX: 6, SEVEN: 7, EIGHT: 8, NINE: 9, TEN: 10, SIX_OR_MORE: 6, MORE: 10 };
+
+    // Imovirtual: dados completos em __NEXT_DATA__
+    if (cfg.mode === 'imovirtual') {
+      var d = nextData(), ads = get(d, 'props.pageProps.data.searchAds.items');
+      if (ads && ads.length) {
+        ads.forEach(function (x) {
+          var locs = get(x, 'location.reverseGeocoding.locations') || [];
+          var where = locs.length ? locs[locs.length - 1].fullName : '';
+          var street = get(x, 'location.address.street.name');
+          var priceV = x.hidePrice ? null : (get(x, 'totalPrice.value') || get(x, 'rentPrice.value'));
+          var im = x.images && x.images[0] ? (x.images[0].medium || x.images[0].url || x.images[0].large) : null;
+          out.push({
+            url: location.origin + '/pt/anuncio/' + x.slug, title: x.title || '',
+            priceNum: priceV, price: priceV ? priceV + ' €' : '',
+            area: x.areaInSquareMeters || x.terrainAreaInSquareMeters || null,
+            rooms: ROOMS[x.roomsNumber] != null ? ROOMS[x.roomsNumber] : null,
+            image: im, location: [street, where].filter(Boolean).join(', '),
+            text: [x.title, where, x.agency ? x.agency.name : (x.isPrivateOwner ? 'Particular' : '')].filter(Boolean).join('\n')
+          });
+        });
+        var pg = get(d, 'props.pageProps.data.searchAds.pagination') || {};
+        return finish({ totalPages: pg.totalPages, total: pg.totalItems });
+      }
+    }
+
+    // Leilosoc: lotes em __NEXT_DATA__
+    if (cfg.mode === 'leilosoc') {
+      var d2 = nextData(), lots = get(d2, 'props.pageProps.lots.items');
+      if (lots) {
+        lots.forEach(function (x) {
+          var a = document.querySelector('a[href*="/lot/' + x.auctionId + '/' + x.batchId + '"]');
+          var url = a ? abs(a.getAttribute('href')) : location.origin + '/pt-PT/lot/' + x.auctionId + '/' + x.batchId + '/';
+          var card = a ? (a.closest('article,li,[class*="card" i]') || a) : null;
+          var im = card ? img(card) : null;
+          if (!im && x.pictureDefault) im = 'https://s-auctions.devscope.net' + x.pictureDefault;
+          var base = x.valueBasePublished ? x.valueBase : null;
+          var min = x.valueMinimumPublished ? x.valueMinimum : (x.valueOpen || null);
+          var desc = (x.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          out.push({
+            url: url, title: x.title || x.auctionTitle || '',
+            priceNum: base || min, price: (base || min) ? (base || min) + ' €' : '',
+            baseValue: base, minValue: min, currentBid: x.valueCurrent || x.valueLastBid || null,
+            endDate: x.auctionEndDateExtended || x.auctionEndDate || null,
+            lat: get(x, 'coordinates.latitude'), lng: get(x, 'coordinates.longitude'),
+            image: im, location: [x.address, x.addressLocation].filter(Boolean).join(', '),
+            text: [x.title, x.addressLocation, x.address, x.processNumber, desc.slice(0, 400)].filter(Boolean).join('\n')
+          });
+        });
+        var lp = get(d2, 'props.pageProps.lots') || {};
+        return finish({ totalPages: lp.totalPages, total: lp.totalCount });
+      }
+    }
+
+    // e-Leilões: API JSON pública (pedido assíncrono feito a partir da própria página)
+    if (cfg.mode === 'eleiloes') {
+      if (window.__imoRes) return window.__imoRes;
+      if (!window.__imoStarted) {
+        window.__imoStarted = 1;
+        var tp = { first: cfg.first || 0, rows: cfg.rows || 24, sortField: 'dataFim', sortOrder: 1, filters: { tipo: { value: 1, matchMode: 'equals' } } };
+        if (cfg.distrito) tp.filters.distrito = { value: cfg.distrito, matchMode: 'equals' };
+        fetch('/api/Eventos/?tableParams=' + encodeURIComponent(JSON.stringify(tp)), { headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            var list = j.list || j.items || j.data || [];
+            list.forEach(function (x) {
+              var ref = x.referencia || x.id;
+              var bid = x.lanceAtual > 0 ? x.lanceAtual : null;
+              var where = [x.moradaFreguesia, x.moradaConcelho, x.moradaDistrito].filter(Boolean).join(', ');
+              out.push({
+                url: location.origin + '/evento/' + encodeURIComponent(ref), title: x.titulo || String(ref),
+                priceNum: bid || x.valorBase || x.valorAbertura || x.valorMinimo,
+                price: '', baseValue: x.valorBase || null, minValue: x.valorMinimo || x.valorAbertura || null,
+                currentBid: bid, endDate: x.dataFim || null,
+                area: x.areaUtilPrivativa || x.areaTotal || null,
+                lat: x.latitude || x.gpsLatitude || null, lng: x.longitude || x.gpsLongitude || null,
+                image: x.capa ? location.origin + '/api/' + x.capa : null, location: where,
+                text: [x.titulo, where, ref, x.modalidade || x.tipoVenda || ''].filter(Boolean).join('\n')
+              });
+            });
+            var tot = (j.pagination && j.pagination.total) || j.total;
+            window.__imoRes = finish({ total: tot, totalPages: tot ? Math.ceil(tot / (cfg.rows || 24)) : null });
+          })
+          .catch(function (e) { window.__imoRes = JSON.stringify({ error: String(e), items: [] }); });
+      }
+      return JSON.stringify({ pending: true, items: [] });
     }
 
     // 1) Seletores específicos do site
@@ -81,7 +209,7 @@
     }
 
     // 2) Dados estruturados JSON-LD
-    if (out.length < 3) {
+    if (out.length < 12) {
       var walk = function (o) {
         if (!o || typeof o !== 'object') return;
         if (Array.isArray(o)) { o.forEach(walk); return; }
@@ -105,7 +233,8 @@
     }
 
     // 3) Heurística genérica: blocos com um preço e uma ligação
-    if (out.length < 3) {
+    //    (também complementa os seletores quando estes só apanham parte da lista)
+    if (out.length < 12) {
       var all = document.body ? document.body.getElementsByTagName('*') : [], cands = [];
       for (var i = 0; i < all.length; i++) {
         var e = all[i];
@@ -144,9 +273,9 @@
     }
 
     var head = (document.title || '') + ' ' + (document.body ? (document.body.innerText || '').slice(0, 600) : '');
-    var blocked = /captcha|datadome|are you a robot|not a robot|n[aã]o (é|e) um rob[oô]|access denied|acesso negado|just a moment|attention required|pardon our interruption|unusual traffic/i.test(head) && out.length === 0;
+    var blocked = /captcha|datadome|are you a robot|not a robot|n[aã]o (é|e) um rob[oô]|access denied|acesso negado|just a moment|attention required|pardon our interruption|unusual traffic|um momento|checking your browser|verifying you are human/i.test(head) && out.length === 0;
 
-    return JSON.stringify({ title: document.title, url: location.href, blocked: blocked, items: out.slice(0, 200) });
+    return finish({ blocked: blocked });
   } catch (err) {
     return JSON.stringify({ error: String(err), items: [] });
   }

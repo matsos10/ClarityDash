@@ -1,5 +1,7 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/menu_filters" android:title="Filtrar" android:icon="@drawable/ic_filter" app:showAsAction="always" />
+    <item android:id="@+id/menu_map" android:title="Mapa" android:icon="@drawable/ic_map" app:showAsAction="always" />
+    <item android:id="@+id/menu_save" android:title="Guardar pesquisa e criar alerta" android:icon="@drawable/ic_bell" app:showAsAction="ifRoom" />
     <item android:id="@+id/menu_refresh" android:title="Pesquisar novamente" app:showAsAction="never" />
-    <item android:id="@+id/menu_favorites" android:title="Favoritos" android:icon="@drawable/ic_star" app:showAsAction="always" />
 </menu>

@@ -1,0 +1,10 @@
+[
+  {"file":"imovirtual","url":"https://www.imovirtual.com/pt/resultados/comprar/apartamento/lisboa/sintra?limit=36&priceMax=300000","source":"imovirtual","minItems":30,"minWithPrice":0.9,"minWithArea":0.8,"minWithLocation":0.9},
+  {"file":"casasapo","url":"https://casa.sapo.pt/comprar-apartamentos/sintra/?gp=300000","source":"casasapo","minItems":20,"minWithPrice":0.9,"minWithArea":0.7,"minWithLocation":0.9,"urlPrefix":"https://casa.sapo.pt/"},
+  {"file":"custojusto","url":"https://www.custojusto.pt/portugal/q/apartamento%20sintra%20venda","source":"custojusto","minItems":20,"minWithPrice":0.9,"urlPrefix":"https://www.custojusto.pt/"},
+  {"file":"olx","url":"https://www.olx.pt/imoveis/q-apartamento-sintra/?search%5Bfilter_float_price%3Ato%5D=300000","source":"olx","minItems":30,"minWithPrice":0.9,"minWithLocation":0.8},
+  {"file":"leilosoc","url":"https://leilosoc.com/pt-PT/category/5-imoveis/?page=1","source":"leilosoc","minItems":10,"minWithPrice":0.9,"minWithLocation":0.9,"minWithEnd":0.9},
+  {"file":"era","url":"https://www.era.pt/comprar","source":"era","minItems":10,"minWithPrice":0.6,"minWithLocation":0.9,"urlPrefix":"https://www.era.pt/imovel/"},
+  {"file":"lcpremium","url":"https://www.lcpremium.pt/pt/electronic-auctions","source":"lcpremium","minItems":3},
+  {"file":"idealista","url":"https://www.idealista.pt/comprar-casas/sintra/","source":"idealista","minItems":0,"expectBlocked":true}
+]

@@ -24,6 +24,13 @@ object Data {
         "Madeira" to listOf("Calheta", "Câmara de Lobos", "Funchal", "Machico", "Ponta do Sol", "Porto Moniz", "Porto Santo", "Ribeira Brava", "Santa Cruz", "Santana", "São Vicente")
     )
 
+    /** Códigos de distrito (DGT), usados pela ERA. */
+    val CODIGO_DISTRITO = mapOf(
+        "Aveiro" to 1, "Beja" to 2, "Braga" to 3, "Bragança" to 4, "Castelo Branco" to 5, "Coimbra" to 6,
+        "Évora" to 7, "Faro" to 8, "Guarda" to 9, "Leiria" to 10, "Lisboa" to 11, "Portalegre" to 12,
+        "Porto" to 13, "Santarém" to 14, "Setúbal" to 15, "Viana do Castelo" to 16, "Vila Real" to 17, "Viseu" to 18
+    )
+
     const val TODOS = "(Todos os concelhos)"
 
     val QUARTOS = listOf("Indiferente", "T0+", "T1+", "T2+", "T3+", "T4+", "T5+")

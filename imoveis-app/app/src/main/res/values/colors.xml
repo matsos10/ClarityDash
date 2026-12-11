@@ -6,5 +6,6 @@
     <color name="secondary">#4D6357</color>
     <color name="tertiary">#B3541E</color>
     <color name="auction">#B3541E</color>
+    <color name="drop">#1B873F</color>
     <color name="launcher_bg">#0B6E4F</color>
 </resources>

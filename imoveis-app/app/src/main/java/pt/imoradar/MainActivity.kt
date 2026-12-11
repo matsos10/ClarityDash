@@ -1,10 +1,13 @@
 package pt.imoradar
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -13,14 +16,15 @@ import pt.imoradar.databinding.ActivityMainBinding
 class MainActivity : AppCompatActivity() {
 
     private lateinit var b: ActivityMainBinding
-    private lateinit var store: Store
+    private lateinit var store: Prefs
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
         setSupportActionBar(b.toolbar)
-        store = Store(this)
+        store = Prefs(this)
+        lifecycleScope.launch { if (AppDb.get(this@MainActivity).searches().withAlerts().isNotEmpty()) AlertWorker.schedule(this@MainActivity) }
 
         b.tipo.setSimpleItems(Tipo.entries.map { it.label }.toTypedArray())
         b.distrito.setSimpleItems(Data.DISTRITOS.keys.toTypedArray())
@@ -32,9 +36,9 @@ class MainActivity : AppCompatActivity() {
             group.addView(Chip(this).apply {
                 id = android.view.View.generateViewId()
                 tag = s.id
-                text = s.name
+                text = if (s.linkOnly) "${s.name} ↗" else s.name
                 isCheckable = true
-                isChecked = true
+                isChecked = s.defaultOn
             })
         }
         b.allImob.setOnClickListener { toggleAll(b.chipsImob) }
@@ -122,6 +126,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         R.id.menu_favorites -> { startActivity(ResultsActivity.favoritesIntent(this)); true }
+        R.id.menu_saved -> { startActivity(Intent(this, SavedSearchesActivity::class.java)); true }
+        R.id.menu_settings -> { startActivity(Intent(this, SettingsActivity::class.java)); true }
         R.id.menu_about -> {
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.app_name)

@@ -9,15 +9,16 @@ data class Selectors(
     val card: String? = null,
     val link: String? = null,
     val title: String? = null,
-    val price: String? = null
-) {
-    fun toJs(): String = JSONObject().apply {
-        card?.let { put("card", it) }
-        link?.let { put("link", it) }
-        title?.let { put("title", it) }
-        price?.let { put("price", it) }
-    }.toString()
-}
+    val price: String? = null,
+    val location: String? = null,
+    /** Outros domínios aceites nas ligações (ex.: o OLX mostra anúncios do Imovirtual). */
+    val allow: String? = null
+)
+
+/** Uma página a carregar: URL + parâmetros extra para o extrator. */
+data class Target(val url: String, val extra: Map<String, Any?> = emptyMap())
+
+enum class Mode { DOM, IMOVIRTUAL, LEILOSOC, ELEILOES }
 
 class Source(
     val id: String,
@@ -27,8 +28,36 @@ class Source(
     /** true quando o site não filtra a localização no URL e é preciso filtrar no telemóvel */
     val filterLocation: Boolean,
     val selectors: Selectors = Selectors(),
-    val build: (SearchCriteria) -> List<String>
-)
+    val mode: Mode = Mode.DOM,
+    /** Só abre o site (exige login ou formulário); não é pesquisado automaticamente. */
+    val linkOnly: Boolean = false,
+    val defaultOn: Boolean = true,
+    val maxPages: Int = 5,
+    /** Modelo de URL predefinido (ver [Sources.fill]); serve de base às personalizações. */
+    val defaultTemplate: String = "",
+    private val build: (SearchCriteria, Int) -> List<Target>
+) {
+    fun targets(c: SearchCriteria, page: Int, prefs: Prefs?): List<Target> {
+        if (page > maxPages) return emptyList()
+        val tpl = prefs?.template(id).orEmpty()
+        if (tpl.isNotBlank()) return listOf(Target(Sources.fill(tpl, c, page)))
+        return build(c, page)
+    }
+
+    fun firstUrl(c: SearchCriteria, prefs: Prefs?): String =
+        if (linkOnly) home else targets(c, 1, prefs).firstOrNull()?.url ?: home
+
+    fun jsConfig(t: Target): String = JSONObject().apply {
+        put("mode", mode.name.lowercase())
+        selectors.card?.let { put("card", it) }
+        selectors.link?.let { put("link", it) }
+        selectors.title?.let { put("title", it) }
+        selectors.price?.let { put("price", it) }
+        selectors.location?.let { put("location", it) }
+        selectors.allow?.let { put("allow", it) }
+        t.extra.forEach { (k, v) -> if (v != null) put(k, v) }
+    }.toString()
+}
 
 object Sources {
 
@@ -45,13 +74,33 @@ object Sources {
         Tipo.TERRENO -> "terreno"
     }
 
+    private fun comprar(c: SearchCriteria) = if (c.operacao == Operacao.COMPRAR) "comprar" else "arrendar"
+
+    /**
+     * Preenche um modelo de URL personalizado. Marcadores:
+     * {op} comprar/arrendar · {tipo} apartamento/moradia/terreno · {local} {distrito} {concelho} (slug)
+     * {local_texto} (texto codificado) · {pmin} {pmax} {amin} {quartos} · {pagina}
+     */
+    fun fill(t: String, c: SearchCriteria, page: Int): String = t
+        .replace("{op}", comprar(c))
+        .replace("{tipo}", tipoPalavra(c.tipo))
+        .replace("{local}", slug(c.local))
+        .replace("{distrito}", slug(c.distrito))
+        .replace("{concelho}", slug(c.concelho))
+        .replace("{local_texto}", enc(c.local))
+        .replace("{pmin}", c.precoMin?.toString() ?: "")
+        .replace("{pmax}", c.precoMax?.toString() ?: "")
+        .replace("{amin}", c.areaMin?.toString() ?: "")
+        .replace("{quartos}", c.quartosMin?.toString() ?: "")
+        .replace("{pagina}", page.toString())
+
     // ---------------- Portais imobiliários ----------------
 
     private val idealista = Source(
         "idealista", "Idealista", false, "https://www.idealista.pt", false,
-        Selectors(card = "article.item", link = "a.item-link", title = "a.item-link", price = ".item-price")
-    ) { c ->
-        val op = if (c.operacao == Operacao.COMPRAR) "comprar" else "arrendar"
+        Selectors(card = "article.item", link = "a.item-link", title = "a.item-link", price = ".item-price"),
+        defaultTemplate = "https://www.idealista.pt/{op}-casas/{local}/com-preco-max_{pmax}/pagina-{pagina}"
+    ) { c, page ->
         val cat = if (c.tipo == Tipo.TERRENO) "terrenos" else "casas"
         val loc = if (c.concelho.isNotBlank()) slug(c.concelho) else slug(c.distrito) + "-distrito"
         val f = mutableListOf<String>()
@@ -62,7 +111,8 @@ object Sources {
             f += listOf(0 to "t0", 1 to "t1", 2 to "t2", 3 to "t3", 4 to "t4-t5").filter { it.first >= n }.map { it.second }
         }
         val filters = if (f.isEmpty()) "" else "com-" + f.joinToString(",") + "/"
-        listOf("https://www.idealista.pt/$op-$cat/$loc/$filters")
+        val pg = if (page > 1) "pagina-$page" else ""
+        listOf(Target("https://www.idealista.pt/${comprar(c)}-$cat/$loc/$filters$pg"))
     }
 
     private val imovirtual = Source(
@@ -71,9 +121,10 @@ object Sources {
             card = "[data-cy=\"listing-item\"]",
             link = "a[data-cy=\"listing-item-link\"]",
             title = "[data-cy=\"listing-item-title\"]"
-        )
-    ) { c ->
-        val op = if (c.operacao == Operacao.COMPRAR) "comprar" else "arrendar"
+        ),
+        mode = Mode.IMOVIRTUAL,
+        defaultTemplate = "https://www.imovirtual.com/pt/resultados/{op}/apartamento/{distrito}/{concelho}?priceMax={pmax}&page={pagina}"
+    ) { c, page ->
         val tipos = when (c.tipo) {
             Tipo.QUALQUER -> listOf("apartamento", "moradia")
             Tipo.APARTAMENTO -> listOf("apartamento")
@@ -82,20 +133,22 @@ object Sources {
         }
         val loc = slug(c.distrito) + if (c.concelho.isNotBlank()) "/" + slug(c.concelho) else ""
         val rooms = c.quartosMin?.takeIf { it >= 1 && c.tipo != Tipo.TERRENO }?.let { n ->
-            listOf("ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX_OR_MORE").drop(n - 1).joinToString(",", "[", "]")
+            // No Imovirtual "roomsNumber" conta divisões: um T2 tem THREE
+            listOf("TWO", "THREE", "FOUR", "FIVE", "SIX_OR_MORE").drop(n - 1).joinToString(",", "[", "]")
         }
         val q = query(
             "limit" to 72, "priceMin" to c.precoMin, "priceMax" to c.precoMax,
-            "areaMin" to c.areaMin, "roomsNumber" to rooms, "by" to "LATEST", "direction" to "DESC"
+            "areaMin" to c.areaMin, "roomsNumber" to rooms, "by" to "LATEST", "direction" to "DESC",
+            "page" to page.takeIf { it > 1 }
         )
-        tipos.map { withQuery("https://www.imovirtual.com/pt/resultados/$op/$it/$loc", q) }
+        tipos.map { Target(withQuery("https://www.imovirtual.com/pt/resultados/${comprar(c)}/$it/$loc", q)) }
     }
 
     private val supercasa = Source(
         "supercasa", "SUPERCASA", false, "https://supercasa.pt", false,
-        Selectors(card = ".property", link = ".property-list-title a", price = ".property-price")
-    ) { c ->
-        val op = if (c.operacao == Operacao.COMPRAR) "comprar" else "arrendar"
+        Selectors(card = ".property", link = ".property-list-title a", price = ".property-price"),
+        defaultTemplate = "https://supercasa.pt/{op}-casas/{local}/com-preco-max-{pmax}/pagina-{pagina}"
+    ) { c, page ->
         val cat = if (c.tipo == Tipo.TERRENO) "terrenos" else "casas"
         val loc = if (c.concelho.isNotBlank()) slug(c.concelho) else slug(c.distrito) + "-distrito"
         val f = mutableListOf<String>()
@@ -108,13 +161,18 @@ object Sources {
         c.precoMin?.let { f += "preco-min-$it" }
         c.precoMax?.let { f += "preco-max-$it" }
         val filters = if (f.isEmpty()) "" else "/com-" + f.joinToString(",")
-        listOf("https://supercasa.pt/$op-$cat/$loc$filters?ordem=atualizado-desc")
+        val pg = if (page > 1) "/pagina-$page" else ""
+        listOf(Target("https://supercasa.pt/${comprar(c)}-$cat/$loc$filters$pg?ordem=atualizado-desc"))
     }
 
     private val casasapo = Source(
         "casasapo", "Casa Sapo", false, "https://casa.sapo.pt", false,
-        Selectors(card = ".property", link = "a.property-info", title = ".property-type", price = ".property-price-value")
-    ) { c ->
+        Selectors(
+            card = ".property", link = "a.property-info", title = ".property-type",
+            price = ".property-price-value", location = ".property-location"
+        ),
+        defaultTemplate = "https://casa.sapo.pt/comprar-apartamentos/{local}/?gp={pmax}&pn={pagina}"
+    ) { c, page ->
         val op = if (c.operacao == Operacao.COMPRAR) "comprar" else "alugar"
         val cats = when (c.tipo) {
             Tipo.QUALQUER -> listOf("apartamentos", "moradias")
@@ -122,15 +180,52 @@ object Sources {
             Tipo.MORADIA -> listOf("moradias")
             Tipo.TERRENO -> listOf("terrenos")
         }
-        val loc = slug(c.local)
-        val q = query("lp" to c.precoMin, "gp" to c.precoMax)
-        cats.map { withQuery("https://casa.sapo.pt/$op-$it/$loc/", q) }
+        val q = query("lp" to c.precoMin, "gp" to c.precoMax, "pn" to page.takeIf { it > 1 })
+        cats.map { Target(withQuery("https://casa.sapo.pt/$op-$it/${slug(c.local)}/", q)) }
+    }
+
+    private val era = Source(
+        "era", "ERA", false, "https://www.era.pt", true,
+        Selectors(
+            card = "div.card", link = "a.card__gallery", title = ".property_details--type",
+            price = ".price-value", location = ".property_details--location"
+        ),
+        defaultTemplate = "https://www.era.pt/{op}?paMax={pmax}&page={pagina}"
+    ) { c, page ->
+        val tp = when (c.tipo) {
+            Tipo.APARTAMENTO -> "1"
+            Tipo.MORADIA -> "2"
+            else -> null
+        }
+        val q = query(
+            "ob" to if (c.operacao == Operacao.COMPRAR) 1 else 2, "tp" to tp, "ord" to 3,
+            "paMin" to c.precoMin, "paMax" to c.precoMax, "dt" to Data.CODIGO_DISTRITO[c.distrito], "page" to page
+        )
+        listOf(Target(withQuery("https://www.era.pt/${comprar(c)}", q)))
+    }
+
+    private val remax = Source(
+        "remax", "RE/MAX", false, "https://www.remax.pt", true,
+        defaultTemplate = "https://www.remax.pt/{op}?searchQueryState=%7B%22regionName%22%3A%22{local}%22%2C%22page%22%3A{pagina}%7D"
+    ) { c, page ->
+        val state = JSONObject().apply {
+            put("regionName", slug(c.local))
+            put("businessType", if (c.operacao == Operacao.COMPRAR) 1 else 2)
+            put("page", page)
+            put("sort", JSONObject().put("fieldToSort", "PublishDate").put("order", 1))
+            put("mapIsOpen", false)
+        }
+        listOf(Target("https://www.remax.pt/${comprar(c)}?searchQueryState=${enc(state.toString())}"))
     }
 
     private val olx = Source(
         "olx", "OLX", false, "https://www.olx.pt/imoveis/", true,
-        Selectors(card = "[data-cy=\"l-card\"]", title = "h4, h6", price = "[data-testid=\"ad-price\"]")
-    ) { c ->
+        Selectors(
+            card = "[data-cy=\"l-card\"]", title = "h4, h6", price = "[data-testid=\"ad-price\"]",
+            location = "[data-testid=\"location-date\"]", allow = "imovirtual.com"
+        ),
+        defaultTemplate = "https://www.olx.pt/imoveis/q-{tipo}-{local}/?page={pagina}"
+    ) { c, page ->
         val words = listOf(
             tipoPalavra(c.tipo),
             c.local,
@@ -139,46 +234,81 @@ object Sources {
         val q = query(
             "search[filter_float_price:from]" to c.precoMin,
             "search[filter_float_price:to]" to c.precoMax,
-            "search[order]" to "created_at:desc"
+            "search[order]" to "created_at:desc",
+            "page" to page.takeIf { it > 1 }
         )
-        listOf(withQuery("https://www.olx.pt/imoveis/q-${slug(words)}/", q))
+        listOf(Target(withQuery("https://www.olx.pt/imoveis/q-${slug(words)}/", q)))
     }
 
     private val custojusto = Source(
-        "custojusto", "CustoJusto", false, "https://www.custojusto.pt", true
-    ) { c ->
-        val words = listOf(tipoPalavra(c.tipo).ifBlank { "imóvel" }, c.local,
-            if (c.operacao == Operacao.ARRENDAR) "arrendar" else "venda")
-            .joinToString(" ")
-        listOf("https://www.custojusto.pt/portugal/q/${enc(words).replace("+", "%20")}")
+        "custojusto", "CustoJusto", false, "https://www.custojusto.pt", true,
+        defaultTemplate = "https://www.custojusto.pt/portugal/q/{tipo}%20{local_texto}?o={pagina}"
+    ) { c, page ->
+        val words = listOf(
+            tipoPalavra(c.tipo).ifBlank { "imóvel" }, c.local,
+            if (c.operacao == Operacao.ARRENDAR) "arrendar" else "venda"
+        ).joinToString(" ")
+        val q = query("o" to page.takeIf { it > 1 })
+        listOf(Target(withQuery("https://www.custojusto.pt/portugal/q/${enc(words).replace("+", "%20")}", q)))
+    }
+
+    private val caixa = Source(
+        "caixa", "Caixa Imobiliário", false, "https://www.caixaimobiliario.pt", true,
+        maxPages = 1,
+        defaultTemplate = "https://www.caixaimobiliario.pt/pt/{op}?q={local_texto}"
+    ) { c, _ ->
+        listOf(Target("https://www.caixaimobiliario.pt/pt/${comprar(c)}?q=${enc(c.local)}"))
     }
 
     // ---------------- Leilões ----------------
 
     private val eleiloes = Source(
-        "eleiloes", "e-Leilões (Solicitadores)", true, "https://www.e-leiloes.pt", true
-    ) { c ->
-        val urls = mutableListOf("https://www.e-leiloes.pt/eventos?palavrasChave=${enc(c.local)}")
-        if (c.concelho.isNotBlank()) urls += "https://www.e-leiloes.pt/eventos?palavrasChave=${enc(c.distrito)}"
-        urls
+        "eleiloes", "e-Leilões", true, "https://www.e-leiloes.pt", true,
+        mode = Mode.ELEILOES
+    ) { c, page ->
+        val rows = 24
+        val distrito = c.distrito.takeIf { it in Data.CODIGO_DISTRITO }
+        listOf(Target("https://www.e-leiloes.pt/", mapOf("distrito" to distrito, "first" to (page - 1) * rows, "rows" to rows)))
     }
 
-    private val financas = Source(
-        "financas", "Portal das Finanças (vendas)", true,
-        "https://vendas.portaldasfinancas.gov.pt/bens/consultaVendasCurso.action", true
-    ) { _ -> listOf("https://vendas.portaldasfinancas.gov.pt/bens/consultaVendasCurso.action") }
-
     private val leilosoc = Source(
-        "leilosoc", "Leilosoc", true, "https://leilosoc.com/pt-PT/category/5-imoveis/", true
-    ) { _ -> (1..3).map { "https://leilosoc.com/pt-PT/category/5-imoveis/?page=$it" } }
+        "leilosoc", "Leilosoc", true, "https://leilosoc.com/pt-PT/category/5-imoveis/", true,
+        mode = Mode.LEILOSOC,
+        defaultTemplate = "https://leilosoc.com/pt-PT/category/5-imoveis/?page={pagina}"
+    ) { _, page ->
+        // Lista nacional pequena: lê sempre 2 páginas por cada página pedida
+        listOf(2 * page - 1, 2 * page).map { Target("https://leilosoc.com/pt-PT/category/5-imoveis/?page=$it") }
+    }
+
+    private val euroestates = Source(
+        "euroestates", "Euro Estates", true, "https://www.euroestates.pt/realestate/auctions", true,
+        maxPages = 1
+    ) { _, _ -> listOf(Target("https://www.euroestates.pt/realestate/auctions")) }
 
     private val lcpremium = Source(
-        "lcpremium", "LC Premium", true, "https://www.lcpremium.pt/pt/electronic-auctions", true
-    ) { _ -> listOf("https://www.lcpremium.pt/pt/electronic-auctions") }
+        "lcpremium", "LC Premium", true, "https://www.lcpremium.pt/pt/electronic-auctions", true,
+        maxPages = 1, defaultOn = false
+    ) { _, _ -> listOf(Target("https://www.lcpremium.pt/pt/electronic-auctions")) }
+
+    private val financas = Source(
+        "financas", "Portal das Finanças", true, "https://vendas.portaldasfinancas.gov.pt/vendasat", false,
+        linkOnly = true
+    ) { _, _ -> emptyList() }
+
+    private val citius = Source(
+        "citius", "Citius (vendas judiciais)", true, "https://www.citius.mj.pt/portal/consultas/ConsultasVenda.aspx", false,
+        linkOnly = true
+    ) { _, _ -> emptyList() }
+
+    private val millennium = Source(
+        "millennium", "Millennium Imóveis", false,
+        "https://ind.millenniumbcp.pt/pt/Particulares/viver/Imoveis/Pages/imoveis.aspx", false,
+        linkOnly = true
+    ) { _, _ -> emptyList() }
 
     val ALL: List<Source> = listOf(
-        idealista, imovirtual, supercasa, casasapo, olx, custojusto,
-        eleiloes, financas, leilosoc, lcpremium
+        idealista, imovirtual, supercasa, casasapo, era, remax, olx, custojusto, caixa, millennium,
+        eleiloes, leilosoc, euroestates, lcpremium, financas, citius
     )
 
     fun byId(id: String): Source? = ALL.firstOrNull { it.id == id }
