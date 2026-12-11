@@ -3,5 +3,6 @@
     <item android:id="@+id/menu_filters" android:title="Filtrar" android:icon="@drawable/ic_filter" app:showAsAction="always" />
     <item android:id="@+id/menu_map" android:title="Mapa" android:icon="@drawable/ic_map" app:showAsAction="always" />
     <item android:id="@+id/menu_save" android:title="Guardar pesquisa e criar alerta" android:icon="@drawable/ic_bell" app:showAsAction="ifRoom" />
+    <item android:id="@+id/menu_export" android:title="Exportar favoritos (CSV)" android:icon="@drawable/ic_download" app:showAsAction="always" />
     <item android:id="@+id/menu_refresh" android:title="Pesquisar novamente" app:showAsAction="never" />
 </menu>

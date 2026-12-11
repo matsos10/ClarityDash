@@ -48,6 +48,18 @@ class ResultsActivity : AppCompatActivity() {
 
     private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    private val exportCsv = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) lifecycleScope.launch {
+            val items = repo.favorites()
+            try {
+                contentResolver.openOutputStream(uri)?.use { it.write(CsvExport.build(items).toByteArray(Charsets.UTF_8)) }
+                Toast.makeText(this@ResultsActivity, "${items.size} favorito(s) exportado(s)", Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                Toast.makeText(this@ResultsActivity, "Erro ao gravar: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     enum class Sort(val label: String) {
         RELEVANCIA("Relevância"), PRECO_ASC("Preço ↑"), PRECO_DESC("Preço ↓"),
         AREA_DESC("Área ↓"), M2_ASC("€/m² ↑"), DESCIDAS("Maiores descidas"),
@@ -345,6 +357,7 @@ class ResultsActivity : AppCompatActivity() {
         menuInflater.inflate(R.menu.results, menu)
         menu.findItem(R.id.menu_save)?.isVisible = !favoritesMode && savedId == null && criteria != null
         menu.findItem(R.id.menu_refresh)?.isVisible = !favoritesMode
+        menu.findItem(R.id.menu_export)?.isVisible = favoritesMode
         return true
     }
 
@@ -353,6 +366,11 @@ class ResultsActivity : AppCompatActivity() {
         R.id.menu_filters -> { showFilters(); true }
         R.id.menu_map -> { startActivity(MapActivity.intent(this, filtered())); true }
         R.id.menu_save -> { saveSearch(); true }
+        R.id.menu_export -> {
+            if (results.isEmpty()) Toast.makeText(this, "Não há favoritos para exportar", Toast.LENGTH_SHORT).show()
+            else exportCsv.launch("imoradar-favoritos-${java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date())}.csv")
+            true
+        }
         else -> super.onOptionsItemSelected(item)
     }
 
