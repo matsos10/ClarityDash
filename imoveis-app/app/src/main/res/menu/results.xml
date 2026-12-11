@@ -1,0 +1,5 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/menu_refresh" android:title="Pesquisar novamente" app:showAsAction="never" />
+    <item android:id="@+id/menu_favorites" android:title="Favoritos" android:icon="@drawable/ic_star" app:showAsAction="always" />
+</menu>

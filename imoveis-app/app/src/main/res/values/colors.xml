@@ -1,0 +1,10 @@
+<resources>
+    <color name="primary">#0B6E4F</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#B3EBD3</color>
+    <color name="on_primary_container">#002114</color>
+    <color name="secondary">#4D6357</color>
+    <color name="tertiary">#B3541E</color>
+    <color name="auction">#B3541E</color>
+    <color name="launcher_bg">#0B6E4F</color>
+</resources>

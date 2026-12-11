@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">ImoRadar</string>
+    <string name="about">Pesquisa imóveis e terrenos em simultâneo nos principais portais imobiliários portugueses (Idealista, Imovirtual, SUPERCASA, Casa Sapo, OLX, CustoJusto) e em sites de leilões (e-Leilões, Portal das Finanças, Leilosoc, LC Premium).\n\nAs páginas de pesquisa de cada site são carregadas no telemóvel e os anúncios são extraídos e filtrados pelos seus critérios.\n\nSe um site mostrar uma verificação anti-robô, toque no nome dele nos resultados, conclua a verificação e volte a pesquisar.\n\nToque longo num resultado para o partilhar.</string>
+</resources>
