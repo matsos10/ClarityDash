@@ -7,4 +7,6 @@
   {"file":"era","url":"https://www.era.pt/comprar","source":"era","minItems":10,"minWithPrice":0.6,"minWithLocation":0.9,"urlPrefix":"https://www.era.pt/imovel/"},
   {"file":"lcpremium","url":"https://www.lcpremium.pt/pt/electronic-auctions","source":"lcpremium","minItems":3},
   {"file":"idealista","url":"https://www.idealista.pt/comprar-casas/sintra/","source":"idealista","minItems":0,"expectBlocked":true}
+,
+  {"file":"bidizi","url":"https://www.bidizi.pt/","source":"bidizi","minItems":0,"expectBlocked":true}
 ]

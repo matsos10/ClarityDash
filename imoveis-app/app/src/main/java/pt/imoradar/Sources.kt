@@ -285,6 +285,12 @@ object Sources {
         maxPages = 1
     ) { _, _ -> listOf(Target("https://www.euroestates.pt/realestate/auctions")) }
 
+    private val bidizi = Source(
+        "bidizi", "Bidizi", true, "https://www.bidizi.pt/", true,
+        maxPages = 1,
+        defaultTemplate = "https://www.bidizi.pt/"
+    ) { _, _ -> listOf(Target("https://www.bidizi.pt/")) }
+
     private val lcpremium = Source(
         "lcpremium", "LC Premium", true, "https://www.lcpremium.pt/pt/electronic-auctions", true,
         maxPages = 1, defaultOn = false
@@ -308,7 +314,7 @@ object Sources {
 
     val ALL: List<Source> = listOf(
         idealista, imovirtual, supercasa, casasapo, era, remax, olx, custojusto, caixa, millennium,
-        eleiloes, leilosoc, euroestates, lcpremium, financas, citius
+        eleiloes, leilosoc, bidizi, euroestates, lcpremium, financas, citius
     )
 
     fun byId(id: String): Source? = ALL.firstOrNull { it.id == id }

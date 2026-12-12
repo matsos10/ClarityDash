@@ -16,6 +16,7 @@ APK pronto a instalar: `release/ImoRadar.apk` (Android 8.0+).
 | Idealista, SUPERCASA | página (seletores) | bloqueiam acessos de servidores; no telemóvel podem pedir verificação |
 | e-Leilões | API JSON pública `/api/Eventos/` | não (inacessível a partir do servidor de testes) |
 | RE/MAX, Caixa Imobiliário, Euro Estates | página (heurística) | não |
+| Bidizi | página (heurística) | não — o site tem verificação anti-robô (Vercel) que bloqueia servidores; no telemóvel pode pedir verificação |
 | Portal das Finanças, Citius, Millennium | só abrem o site (exigem login/formulário) | — |
 
 ## Funcionalidades

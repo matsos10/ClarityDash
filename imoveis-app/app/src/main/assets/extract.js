@@ -273,7 +273,7 @@
     }
 
     var head = (document.title || '') + ' ' + (document.body ? (document.body.innerText || '').slice(0, 600) : '');
-    var blocked = /captcha|datadome|are you a robot|not a robot|n[aã]o (é|e) um rob[oô]|access denied|acesso negado|just a moment|attention required|pardon our interruption|unusual traffic|um momento|checking your browser|verifying you are human/i.test(head) && out.length === 0;
+    var blocked = /captcha|datadome|are you a robot|not a robot|n[aã]o (é|e) um rob[oô]|access denied|acesso negado|just a moment|attention required|pardon our interruption|unusual traffic|um momento|checking your browser|security checkpoint|falha ao verificar|verifying you are human/i.test(head) && out.length === 0;
 
     return finish({ blocked: blocked });
   } catch (err) {
