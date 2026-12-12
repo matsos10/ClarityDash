@@ -137,7 +137,7 @@ class Scraper(context: Context) {
                 if (result.blocked) break
                 // Conta também os itens com preço/foto: páginas que mostram primeiro só a lista (ex.: JSON-LD)
                 // e desenham os cartões depois não devem parar antes de os cartões aparecerem
-                val good = result.items.count { (it.priceNum != null || parsePrice(it.price) != null) || it.image != null }
+                val good = result.items.count { (it.priceNum != null || Text.parsePrice(it.price) != null) || it.image != null }
                 val key = n * 1000 + good
                 val poor = good * 2 < n && attempt < 8
                 if (n >= 3 && key == lastCount && !poor) { if (++stable >= 1) break } else stable = 0
