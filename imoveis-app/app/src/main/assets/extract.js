@@ -1,6 +1,7 @@
 (function (cfg) {
   try {
-    var out = [], seen = {};
+    var out = [], seen = {}, idx = {};
+    function noPrice(i) { return !i.priceNum && !PRICE.test(i.price || ''); }
     var PRICE = /(\d{1,3}(?:([ .  ])\d{3})(?:\2\d{3})*|\d{3,})(?:,\d{1,2})?\s*(?:€|EUR)|€\s*(\d{1,3}(?:([ .  ])\d{3})(?:\4\d{3})*|\d{3,})/i;
     var BAD = /(javascript:|mailto:|tel:|\/login|\/registo|\/register|\/conta|\/account|favorit|\/ajuda|\/help|contact|politica|privacidade|cookies|termos|publicar|anunciar|facebook\.|instagram\.|twitter\.|x\.com|linkedin\.|youtube\.|whatsapp|google\.)/i;
 
@@ -88,13 +89,24 @@
     }
 
     function add(card, url, a) {
-      if (!url || seen[url]) return;
+      if (!url) return;
       var t = txt(card);
       if (t.length < 5) return;
-      seen[url] = 1;
       var p = cfg.price ? txt(q(card, cfg.price)) : '';
       if (!PRICE.test(p)) { var m = PRICE.exec(t); p = m ? m[0] : p; }
-      out.push({ url: url, title: title(card, a), price: p, text: t.slice(0, 800), image: img(card), location: loc(card) });
+      var old = idx[url];
+      if (old) {
+        // Já conhecido (ex.: pelo JSON-LD, que só tem título): completa com os dados do cartão
+        if (noPrice(old) && PRICE.test(p)) old.price = p;
+        if (!old.image) old.image = img(card);
+        if (!old.location) old.location = loc(card);
+        if ((old.text || '').length < t.length) old.text = t.slice(0, 800);
+        return;
+      }
+      seen[url] = 1;
+      var it = { url: url, title: title(card, a), price: p, text: t.slice(0, 800), image: img(card), location: loc(card) };
+      idx[url] = it;
+      out.push(it);
     }
 
     function nextData() {
@@ -218,11 +230,14 @@
           if (u && !seen[u] && u !== location.href) {
             seen[u] = 1;
             var off = Array.isArray(o.offers) ? o.offers[0] : o.offers;
-            var price = off && off.price ? off.price + ' €' : '';
+            var pv = off ? (off.price || off.lowPrice || off.highPrice) : null;
+            var price = pv ? pv + ' €' : '';
             var addr = o.address ? (typeof o.address === 'string' ? o.address : [o.address.streetAddress, o.address.addressLocality, o.address.addressRegion].filter(Boolean).join(', ')) : '';
             var im = Array.isArray(o.image) ? o.image[0] : o.image;
             if (im && typeof im === 'object') im = im.url;
-            out.push({ url: u, title: String(o.name || '').slice(0, 160), price: price, text: [o.name, o.description, addr, price].filter(Boolean).join('\n').slice(0, 800), image: im ? abs(im) : null });
+            var it = { url: u, title: String(o.name || '').slice(0, 160), price: price, text: [o.name, o.description, addr, price].filter(Boolean).join('\n').slice(0, 800), image: im ? abs(im) : null };
+            idx[u] = it;
+            out.push(it);
           }
         }
         for (var k in o) if (o.hasOwnProperty(k) && typeof o[k] === 'object') walk(o[k]);
@@ -234,7 +249,7 @@
 
     // 3) Heurística genérica: blocos com um preço e uma ligação
     //    (também complementa os seletores quando estes só apanham parte da lista)
-    if (out.length < 12) {
+    if (out.length < 12 || out.filter(noPrice).length > out.length / 2) {
       var all = document.body ? document.body.getElementsByTagName('*') : [], cands = [];
       for (var i = 0; i < all.length; i++) {
         var e = all[i];
