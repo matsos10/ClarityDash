@@ -3,4 +3,5 @@
     <item android:id="@+id/menu_reload" android:title="Recarregar" app:showAsAction="never" />
     <item android:id="@+id/menu_open" android:title="Abrir no navegador" app:showAsAction="never" />
     <item android:id="@+id/menu_share" android:title="Partilhar" app:showAsAction="never" />
+    <item android:id="@+id/menu_html" android:title="Guardar HTML da página" app:showAsAction="never" />
 </menu>

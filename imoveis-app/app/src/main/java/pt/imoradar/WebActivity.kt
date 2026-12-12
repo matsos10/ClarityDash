@@ -14,12 +14,25 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
+import org.json.JSONArray
 import androidx.appcompat.app.AppCompatActivity
 import pt.imoradar.databinding.ActivityWebBinding
 
 class WebActivity : AppCompatActivity() {
 
     private lateinit var b: ActivityWebBinding
+    private var pendingHtml: String? = null
+
+    // Diagnóstico: guarda o HTML tal como a app o vê (depois do JavaScript da página)
+    private val saveHtml = registerForActivityResult(ActivityResultContracts.CreateDocument("text/html")) { uri ->
+        val html = pendingHtml ?: return@registerForActivityResult
+        pendingHtml = null
+        if (uri == null) return@registerForActivityResult
+        val ok = runCatching { contentResolver.openOutputStream(uri)?.use { it.write(html.toByteArray()) } }.isSuccess
+        Toast.makeText(this, if (ok) "HTML guardado" else "Falha ao guardar", Toast.LENGTH_SHORT).show()
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,6 +102,11 @@ class WebActivity : AppCompatActivity() {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, it)
                 }, "Partilhar"))
+            }
+            R.id.menu_html -> b.web.evaluateJavascript("document.documentElement.outerHTML") { v ->
+                pendingHtml = runCatching { JSONArray("[$v]").getString(0) }.getOrNull() ?: return@evaluateJavascript
+                val host = Uri.parse(url ?: "").host ?: "pagina"
+                saveHtml.launch("$host.html")
             }
             else -> return super.onOptionsItemSelected(item)
         }

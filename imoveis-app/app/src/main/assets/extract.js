@@ -1,6 +1,7 @@
 (function (cfg) {
   try {
     var out = [], seen = {}, idx = {};
+    function nk(u) { return String(u || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/#.*$/, '').replace(/\/+(\?|$)/, '$1'); }
     function noPrice(i) { return !i.priceNum && !PRICE.test(i.price || ''); }
     var PRICE = /(\d{1,3}(?:([ .  ])\d{3})(?:\2\d{3})*|\d{3,})(?:,\d{1,2})?\s*(?:€|EUR)|€\s*(\d{1,3}(?:([ .  ])\d{3})(?:\4\d{3})*|\d{3,})/i;
     var BAD = /(javascript:|mailto:|tel:|\/login|\/registo|\/register|\/conta|\/account|favorit|\/ajuda|\/help|contact|politica|privacidade|cookies|termos|publicar|anunciar|facebook\.|instagram\.|twitter\.|x\.com|linkedin\.|youtube\.|whatsapp|google\.)/i;
@@ -94,7 +95,7 @@
       if (t.length < 5) return;
       var p = cfg.price ? txt(q(card, cfg.price)) : '';
       if (!PRICE.test(p)) { var m = PRICE.exec(t); p = m ? m[0] : p; }
-      var old = idx[url];
+      var old = idx[nk(url)];
       if (old) {
         // Já conhecido (ex.: pelo JSON-LD, que só tem título): completa com os dados do cartão
         if (noPrice(old) && PRICE.test(p)) old.price = p;
@@ -105,7 +106,7 @@
       }
       seen[url] = 1;
       var it = { url: url, title: title(card, a), price: p, text: t.slice(0, 800), image: img(card), location: loc(card) };
-      idx[url] = it;
+      idx[nk(url)] = it;
       out.push(it);
     }
 
@@ -236,7 +237,7 @@
             var im = Array.isArray(o.image) ? o.image[0] : o.image;
             if (im && typeof im === 'object') im = im.url;
             var it = { url: u, title: String(o.name || '').slice(0, 160), price: price, text: [o.name, o.description, addr, price].filter(Boolean).join('\n').slice(0, 800), image: im ? abs(im) : null };
-            idx[u] = it;
+            idx[nk(u)] = it;
             out.push(it);
           }
         }
@@ -269,6 +270,27 @@
           node = node.parentElement;
         }
         if (best) add(best, bestL, best.querySelector('a[href]'));
+      });
+    }
+
+    // 3b) Itens ainda sem preço ou foto (ex.: vindos do JSON-LD): procura o cartão do próprio link no DOM
+    if (out.some(function (i) { return noPrice(i) || !i.image; })) {
+      var byKey = {};
+      [].forEach.call(document.querySelectorAll('a[href]'), function (a) {
+        var u = goodLink(a), k = u && nk(u);
+        if (k && idx[k] && (noPrice(idx[k]) || !idx[k].image)) (byKey[k] = byKey[k] || []).push(a);
+      });
+      Object.keys(byKey).forEach(function (k) {
+        byKey[k].forEach(function (a) {
+          var card = a;
+          for (var d = 0; d < 10 && card.parentElement && card.parentElement !== document.body; d++) {
+            var par = card.parentElement, other = false, ls = par.querySelectorAll('a[href]');
+            for (var j = 0; j < ls.length && !other; j++) { var v = goodLink(ls[j]); if (v && nk(v) !== k && idx[nk(v)]) other = true; }
+            if (other || (par.innerText || '').length > 2500) break;
+            card = par;
+          }
+          add(card, idx[k].url, a);
+        });
       });
     }
 
