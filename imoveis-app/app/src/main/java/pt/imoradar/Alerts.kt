@@ -42,7 +42,9 @@ class AlertWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             val novos = found.filter { it.url !in known }
             val drops = found.filter { it.url in known && it.priceDrop != null }
             db.searches().addHits(found.map { SearchHit(s.id, it.url, now) })
-            db.searches().update(s.copy(lastRun = now, lastNew = if (firstRun) 0 else novos.size))
+            db.searches().update(
+                s.copy(lastRun = now, lastNew = if (firstRun) 0 else novos.size, seenUntil = if (firstRun) now else s.seenUntil)
+            )
             if (!firstRun && (novos.isNotEmpty() || drops.isNotEmpty())) notify(applicationContext, s, novos, drops)
         }
         Repo(applicationContext).purgeOld()
@@ -87,9 +89,7 @@ class AlertWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             }
             val lines = (drops.map { "↓ ${it.title} — ${it.price?.let(Fmt::money) ?: ""}" } +
                 novos.map { "${it.title} — ${it.price?.let(Fmt::money) ?: it.priceText}" }).take(6)
-            val intent = Intent(ctx, ResultsActivity::class.java)
-                .putExtra(ResultsActivity.EXTRA_SAVED, s.id)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val intent = ResultsActivity.newsIntent(ctx, s.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val pi = PendingIntent.getActivity(
                 ctx, s.id.toInt(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )

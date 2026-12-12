@@ -1,5 +1,6 @@
 package pt.imoradar
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -128,7 +129,9 @@ data class SavedSearch(
     val criteriaJson: String,
     val alert: Boolean = true,
     val lastRun: Long = 0,
-    val lastNew: Int = 0
+    val lastNew: Int = 0,
+    /** Anúncios encontrados depois deste instante contam como "novos" (até marcar como vistos). */
+    @ColumnInfo(defaultValue = "0") val seenUntil: Long = 0
 ) {
     val criteria: SearchCriteria? get() = SearchCriteria.fromJson(criteriaJson)
 }

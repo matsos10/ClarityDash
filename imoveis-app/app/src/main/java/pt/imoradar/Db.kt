@@ -36,6 +36,16 @@ interface SearchDao {
     @Query("DELETE FROM search_hits WHERE searchId = :id") suspend fun deleteHits(id: Long)
     @Query("SELECT url FROM search_hits WHERE searchId = :id") suspend fun hits(id: Long): List<String>
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addHits(h: List<SearchHit>)
+
+    /** Anúncios novos de uma pesquisa guardada (mais recentes primeiro). */
+    @Query("SELECT l.* FROM listings l JOIN search_hits h ON h.url = l.url WHERE h.searchId = :id AND h.ts > :since ORDER BY h.ts DESC")
+    suspend fun newListings(id: Long, since: Long): List<Listing>
+
+    @Query("SELECT COUNT(*) FROM listings l JOIN search_hits h ON h.url = l.url WHERE h.searchId = :id AND h.ts > :since")
+    suspend fun newCount(id: Long, since: Long): Int
+
+    @Query("UPDATE saved_searches SET seenUntil = :ts WHERE id = :id")
+    suspend fun markSeen(id: Long, ts: Long)
 }
 
 @Dao
@@ -46,7 +56,7 @@ interface GeoDao {
 
 @Database(
     entities = [Listing::class, PricePoint::class, SavedSearch::class, SearchHit::class, GeoCache::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDb : RoomDatabase() {
@@ -56,8 +66,19 @@ abstract class AppDb : RoomDatabase() {
 
     companion object {
         @Volatile private var inst: AppDb? = null
+
+        /** v2: coluna seenUntil. Os resultados iniciais de cada pesquisa (1.º registo) não contam como novos. */
+        val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE saved_searches ADD COLUMN seenUntil INTEGER NOT NULL DEFAULT 0")
+                db.execSQL(
+                    "UPDATE saved_searches SET seenUntil = COALESCE((SELECT MIN(ts) FROM search_hits h WHERE h.searchId = saved_searches.id), 0)"
+                )
+            }
+        }
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
             inst ?: Room.databaseBuilder(ctx.applicationContext, AppDb::class.java, "imoradar.db")
+                .addMigrations(MIGRATION_1_2)
                 .fallbackToDestructiveMigration()
                 .build().also { inst = it }
         }

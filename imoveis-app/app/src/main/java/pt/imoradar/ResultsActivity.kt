@@ -36,6 +36,9 @@ class ResultsActivity : AppCompatActivity() {
     private var criteria: SearchCriteria? = null
     private var savedId: Long? = null
     private var favoritesMode = false
+    private var newsId: Long? = null
+    private var newsSince = 0L
+    private val staticMode get() = favoritesMode || newsId != null
     private var sort = Sort.RELEVANCIA
     private var job: Job? = null
 
@@ -50,10 +53,10 @@ class ResultsActivity : AppCompatActivity() {
 
     private val exportCsv = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) lifecycleScope.launch {
-            val items = repo.favorites()
+            val items = sorted(filtered())
             try {
                 contentResolver.openOutputStream(uri)?.use { it.write(CsvExport.build(items).toByteArray(Charsets.UTF_8)) }
-                Toast.makeText(this@ResultsActivity, "${items.size} favorito(s) exportado(s)", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@ResultsActivity, "${items.size} anúncio(s) exportado(s)", Toast.LENGTH_LONG).show()
             } catch (e: Exception) {
                 Toast.makeText(this@ResultsActivity, "Erro ao gravar: ${e.message}", Toast.LENGTH_LONG).show()
             }
@@ -98,15 +101,23 @@ class ResultsActivity : AppCompatActivity() {
         b.loadMore.setOnClickListener { loadMore() }
 
         favoritesMode = intent.getBooleanExtra(EXTRA_FAV, false)
+        newsId = intent.getLongExtra(EXTRA_NEWS, -1).takeIf { it > 0 }
         savedId = intent.getLongExtra(EXTRA_SAVED, -1).takeIf { it > 0 }
         lifecycleScope.launch {
             favUrls = repo.favoriteUrls()
             when {
-                favoritesMode -> {
-                    supportActionBar?.title = "Favoritos"
+                staticMode -> {
                     b.statusScroll.visibility = View.GONE
                     b.progress.visibility = View.GONE
-                    loadFavorites()
+                    if (favoritesMode) supportActionBar?.title = "Favoritos"
+                    else {
+                        val s = repo.db.searches().get(newsId!!) ?: return@launch finish()
+                        newsSince = s.seenUntil
+                        supportActionBar?.title = "Novos — ${s.name}"
+                        supportActionBar?.subtitle = if (s.seenUntil > 0) "desde ${Fmt.date(s.seenUntil)}" else null
+                        sort = Sort.RECENTES
+                    }
+                    loadStatic()
                 }
                 savedId != null -> {
                     val s = repo.db.searches().get(savedId!!) ?: return@launch finish()
@@ -127,9 +138,10 @@ class ResultsActivity : AppCompatActivity() {
         }
     }
 
-    private suspend fun loadFavorites() {
+    private suspend fun loadStatic() {
         results.clear()
-        repo.favorites().forEach { results[it.url] = it }
+        val list = if (favoritesMode) repo.favorites() else repo.db.searches().newListings(newsId!!, newsSince)
+        list.forEach { results[it.url] = it }
         render()
     }
 
@@ -212,6 +224,7 @@ class ResultsActivity : AppCompatActivity() {
         val total = results.size
         b.count.text = when {
             favoritesMode -> "${items.size} favorito(s)"
+            newsId != null -> "${items.size} anúncio(s) novo(s)"
             running -> "${items.size} resultado(s) — a pesquisar…"
             else -> buildString {
                 append("${items.size} resultado(s)")
@@ -219,10 +232,11 @@ class ResultsActivity : AppCompatActivity() {
                 if (dupHidden > 0) append(" · $dupHidden duplicado(s) agrupados")
             }
         }
-        val canMore = !favoritesMode && !running && statuses.values.any { !it.source.linkOnly && !it.noMore }
+        val canMore = !staticMode && !running && statuses.values.any { !it.source.linkOnly && !it.noMore }
         b.loadMore.visibility = if (canMore && total > 0) View.VISIBLE else View.GONE
         b.empty.visibility = if (items.isEmpty() && !running) View.VISIBLE else View.GONE
-        b.empty.text = if (favoritesMode) "Ainda não tem favoritos.\nToque na estrela de um resultado para o guardar."
+        b.empty.text = if (newsId != null) "Não há anúncios novos desde a última vez que os marcou como vistos."
+        else if (favoritesMode) "Ainda não tem favoritos.\nToque na estrela de um resultado para o guardar."
         else "Sem resultados.\nAlargue os critérios ou toque num site acima para ver a pesquisa diretamente " +
             "(alguns sites pedem uma verificação anti-robô na primeira utilização)."
     }
@@ -230,7 +244,7 @@ class ResultsActivity : AppCompatActivity() {
     private fun toggleFav(l: Listing) = lifecycleScope.launch {
         val fav = repo.toggleFavorite(l)
         if (fav) favUrls.add(l.url) else favUrls.remove(l.url)
-        if (favoritesMode) loadFavorites()
+        if (favoritesMode) loadStatic()
         else adapter.currentList.indexOfFirst { it.listing.url == l.url }.takeIf { it >= 0 }?.let { adapter.notifyItemChanged(it) }
     }
 
@@ -332,7 +346,8 @@ class ResultsActivity : AppCompatActivity() {
                         SavedSearch(name = input.text.toString().ifBlank { c.resumo() }, criteriaJson = c.toJson().toString())
                     )
                     repo.db.searches().addHits(results.keys.map { SearchHit(id, it, System.currentTimeMillis()) })
-                    repo.db.searches().get(id)?.let { repo.db.searches().update(it.copy(lastRun = System.currentTimeMillis())) }
+                    val now = System.currentTimeMillis()
+                    repo.db.searches().get(id)?.let { repo.db.searches().update(it.copy(lastRun = now, seenUntil = now)) }
                     savedId = id
                     AlertWorker.schedule(this@ResultsActivity)
                     if (Build.VERSION.SDK_INT >= 33 && !AlertWorker.canNotify(this@ResultsActivity))
@@ -355,9 +370,10 @@ class ResultsActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.results, menu)
-        menu.findItem(R.id.menu_save)?.isVisible = !favoritesMode && savedId == null && criteria != null
-        menu.findItem(R.id.menu_refresh)?.isVisible = !favoritesMode
-        menu.findItem(R.id.menu_export)?.isVisible = favoritesMode
+        menu.findItem(R.id.menu_save)?.isVisible = !staticMode && savedId == null && criteria != null
+        menu.findItem(R.id.menu_refresh)?.isVisible = !staticMode
+        menu.findItem(R.id.menu_export)?.isVisible = staticMode
+        menu.findItem(R.id.menu_seen)?.isVisible = newsId != null
         return true
     }
 
@@ -366,9 +382,17 @@ class ResultsActivity : AppCompatActivity() {
         R.id.menu_filters -> { showFilters(); true }
         R.id.menu_map -> { startActivity(MapActivity.intent(this, filtered())); true }
         R.id.menu_save -> { saveSearch(); true }
+        R.id.menu_seen -> {
+            lifecycleScope.launch {
+                repo.db.searches().markSeen(newsId!!, System.currentTimeMillis())
+                Toast.makeText(this@ResultsActivity, "Marcados como vistos", Toast.LENGTH_SHORT).show()
+                finish()
+            }
+            true
+        }
         R.id.menu_export -> {
-            if (results.isEmpty()) Toast.makeText(this, "Não há favoritos para exportar", Toast.LENGTH_SHORT).show()
-            else exportCsv.launch("imoradar-favoritos-${java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date())}.csv")
+            if (results.isEmpty()) Toast.makeText(this, "Não há anúncios para exportar", Toast.LENGTH_SHORT).show()
+            else exportCsv.launch("imoradar-${if (newsId != null) "novos" else "favoritos"}-${java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date())}.csv")
             true
         }
         else -> super.onOptionsItemSelected(item)
@@ -378,7 +402,7 @@ class ResultsActivity : AppCompatActivity() {
         super.onResume()
         lifecycleScope.launch {
             favUrls = repo.favoriteUrls()
-            if (favoritesMode) loadFavorites() else adapter.notifyDataSetChanged()
+            if (staticMode) loadStatic() else adapter.notifyDataSetChanged()
         }
     }
 
@@ -386,6 +410,10 @@ class ResultsActivity : AppCompatActivity() {
         private const val EXTRA_CRITERIA = "criteria"
         private const val EXTRA_FAV = "fav"
         const val EXTRA_SAVED = "saved"
+        private const val EXTRA_NEWS = "news"
+
+        fun newsIntent(ctx: Context, id: Long) =
+            Intent(ctx, ResultsActivity::class.java).putExtra(EXTRA_NEWS, id)
 
         fun searchIntent(ctx: Context, c: SearchCriteria) =
             Intent(ctx, ResultsActivity::class.java).putExtra(EXTRA_CRITERIA, c.toJson().toString())
