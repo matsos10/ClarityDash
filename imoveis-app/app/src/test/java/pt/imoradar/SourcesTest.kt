@@ -20,6 +20,18 @@ class SourcesTest {
         assertEquals("https://leilosoc.com/pt-PT/category/5-imoveis/?page=3", Sources.byId("leilosoc")!!.targets(c, 2, null).first().url)
     }
 
+    @Test fun bidizi() {
+        val m = SearchCriteria(distrito = "Leiria", tipo = Tipo.MORADIA, precoMax = 50000)
+        assertEquals(
+            "https://bidizi.pt/leiloes/distrito/leiria?propertyType=MORADIA&maxPrice=50000",
+            Sources.byId("bidizi")!!.targets(m, 1, null).first().url
+        )
+        assertEquals(
+            "https://bidizi.pt/leiloes/distrito/santarem",
+            Sources.byId("bidizi")!!.targets(SearchCriteria(distrito = "Santarém"), 1, null).first().url
+        )
+    }
+
     @Test fun modeloPersonalizado() {
         assertEquals(
             "https://exemplo.pt/comprar/apartamento/sintra?max=300000&p=2",

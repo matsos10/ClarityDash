@@ -286,10 +286,20 @@ object Sources {
     ) { _, _ -> listOf(Target("https://www.euroestates.pt/realestate/auctions")) }
 
     private val bidizi = Source(
-        "bidizi", "Bidizi", true, "https://www.bidizi.pt/", true,
+        "bidizi", "Bidizi", true, "https://bidizi.pt/leiloes", true,
         maxPages = 1,
-        defaultTemplate = "https://www.bidizi.pt/"
-    ) { _, _ -> listOf(Target("https://www.bidizi.pt/")) }
+        defaultTemplate = "https://bidizi.pt/leiloes/distrito/{distrito}?maxPrice={pmax}"
+    ) { c, _ ->
+        // Formato: https://bidizi.pt/leiloes/distrito/leiria?propertyType=MORADIA&maxPrice=50000
+        val tipo = when (c.tipo) {
+            Tipo.MORADIA -> "MORADIA"
+            Tipo.APARTAMENTO -> "APARTAMENTO"
+            Tipo.TERRENO -> "TERRENO"
+            Tipo.QUALQUER -> null
+        }
+        val q = query("propertyType" to tipo, "minPrice" to c.precoMin, "maxPrice" to c.precoMax)
+        listOf(Target(withQuery("https://bidizi.pt/leiloes/distrito/${slug(c.distrito)}", q)))
+    }
 
     private val lcpremium = Source(
         "lcpremium", "LC Premium", true, "https://www.lcpremium.pt/pt/electronic-auctions", true,

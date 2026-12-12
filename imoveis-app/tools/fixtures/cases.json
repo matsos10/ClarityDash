@@ -8,5 +8,5 @@
   {"file":"lcpremium","url":"https://www.lcpremium.pt/pt/electronic-auctions","source":"lcpremium","minItems":3},
   {"file":"idealista","url":"https://www.idealista.pt/comprar-casas/sintra/","source":"idealista","minItems":0,"expectBlocked":true}
 ,
-  {"file":"bidizi","url":"https://www.bidizi.pt/","source":"bidizi","minItems":0,"expectBlocked":true}
+  {"file":"bidizi","url":"https://bidizi.pt/leiloes/distrito/leiria?propertyType=MORADIA&maxPrice=50000","source":"bidizi","minItems":0,"expectBlocked":true}
 ]
