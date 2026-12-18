@@ -964,6 +964,33 @@ window.RECIPES = [
     ]
   },
 
+  {
+    id: "linguine-salsicha-frango-limao", t: "Linguine com salsicha de frango, couves-de-bruxelas e limão", o: "Lemony Chicken Sausage Linguine & Brussels", c: "pratos", e: "🍋",
+    s: [2, "pessoas"], tm: "30 min", d: "Fácil", src: "HelloFresh (adaptada)",
+    u: "https://www.hellofresh.com/recipes/lemony-chicken-sausage-linguine-and-brussels-6905017779e2c370e48f4f4d",
+    n: "Adaptada para ingredientes de cá: o «cheese roux» da HelloFresh foi trocado por um roux simples de manteiga e farinha com mais parmesão, e a manteiga de alho e ervas faz-se em casa. Medidas americanas convertidas para gramas.",
+    i: [
+      "# Massa e recheio", "170 g de linguine", "250 g de salsicha de frango (tipo italiana), sem pele", "225 g de couves-de-bruxelas",
+      "1 limão", "2 cebolinhos (ou cebolas novas)", "2 c. chá de azeite", "1 c. chá de malagueta em flocos (opcional)", "Sal e pimenta q.b.",
+      "# Molho", "15 g de manteiga (para o roux)", "1 c. sopa de farinha", "2 c. sopa de queijo creme (tipo Philadelphia)",
+      "5 c. sopa de parmesão ralado", "2 c. sopa de manteiga com 1 dente de alho picado e salsa (manteiga de alho e ervas)",
+      "# Cobertura", "½ chávena de pão ralado panko", "1 c. sopa de manteiga"
+    ],
+    p: [
+      "Leve ao lume uma panela grande com água e sal. Lave e seque os legumes.",
+      "Corte os cebolinhos às rodelas finas, separando a parte branca da verde. Corte as couves-de-bruxelas ao meio e depois em tiras finas. Rale a casca do limão e corte-o em quartos. Tire a pele às salsichas.",
+      "Quando a água ferver, coza o linguine 9 a 11 minutos, até ficar al dente. Guarde 360 ml (1 ½ chávena) da água da cozedura e escorra. Guarde a panela vazia.",
+      "Entretanto, derreta 1 c. sopa de manteiga numa frigideira grande em lume médio-alto. Toste o panko, mexendo, 2 a 3 minutos, até dourar. Junte a parte branca do cebolinho, tempere com sal e pimenta e passe para uma taça. Limpe a frigideira.",
+      "Na mesma frigideira, aqueça um bom fio de azeite e aloure a carne das salsichas, desfazendo-a, 4 a 5 minutos, até estar cozinhada.",
+      "Junte as couves-de-bruxelas, tempere com sal e pimenta e cozinhe 4 a 6 minutos, mexendo, até ficarem verdes e ligeiramente macias. Junte uma pitada de malagueta, se quiser, e cozinhe mais 30 segundos. Desligue.",
+      "Molho: na panela da massa, em lume médio, derreta os 15 g de manteiga, junte a farinha e mexa 1 minuto. Junte 240 ml (1 chávena) da água da massa, batendo com a vara, e cozinhe 2 a 3 minutos até engrossar ligeiramente.",
+      "Baixe o lume e junte o queijo creme, batendo até derreter.",
+      "Junte a massa, as couves com a salsicha, a manteiga de alho e ervas, o parmesão, a parte verde do cebolinho, metade da raspa de limão e um bom esguicho de sumo de limão. Envolva cerca de 1 minuto, até a massa ficar coberta por um molho cremoso (junte mais água da massa se precisar).",
+      "Prove e retifique sal, pimenta e limão.",
+      "Divida pelos pratos, cubra com o panko tostado e o resto da raspa de limão e sirva com os gomos de limão."
+    ]
+  },
+
   // ───────────────────────── ENTRADAS, SOPAS E ACOMPANHAMENTOS ─────────────────────────
   {
     id: "veloute-cogumelos", t: "Creme de cogumelos", o: "Velouté de champignons", c: "entradas", e: "🥣",
@@ -1354,6 +1381,22 @@ window.RECIPES = [
       "Junte o caldo até três dedos acima dos ingredientes e o louro. Cozinhe até a massa ficar al dente (ver embalagem).",
       "Quase no fim, junte as ervilhas e cozinhe mais 2 minutos.",
       "Termine com as folhas de coentros e sirva com a lima e os ovos cozidos, se quiser."
+    ]
+  },
+
+  {
+    id: "arroz-chau-chau", t: "Arroz chau-chau", c: "pratos", e: "🍚",
+    s: [4, "pessoas"], tm: "20 min", d: "Fácil", src: "Ensaios Culinários · Petitchef",
+    u: "https://pt.petitchef.com/receitas/outro/arroz-chao-chao-fid-1251962",
+    n: "Fica parecido com o dos restaurantes chineses. Quantidades para acompanhamento.",
+    i: ["100 g de arroz", "2,5 dl de água", "Sal q.b.", "40 g de ervilhas", "100 g de fiambre", "2 ovos", "3 c. sopa de óleo"],
+    p: [
+      "Bata os ovos e faça uma omelete fina. Corte-a em tiras finas.",
+      "Corte o fiambre em pedacinhos.",
+      "Lave o arroz, escorra e repita até a água sair limpa.",
+      "Coza o arroz em 2,5 dl de água com sal (pode cozer as ervilhas junto com o arroz).",
+      "Aqueça o óleo num tacho ou wok, junte o arroz e salteie em lume forte.",
+      "Junte as ervilhas, o fiambre e a omelete e mexa até ficar bem seco."
     ]
   },
 
