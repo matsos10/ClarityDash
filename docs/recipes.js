@@ -1593,6 +1593,22 @@ window.RECIPES = [
     ]
   },
   {
+    id: "molho-de-manga", t: "Molho de manga", o: "Sauce à la mangue", c: "molhos", e: "🥭",
+    s: [2, "pessoas"], tm: "25 min", d: "Média",
+    n: "Molho emulsionado com manteiga: depois de pronto, mantenha-o quente em lume muito brando, sem deixar ferver.",
+    i: [
+      "2 chalotas", "1 c. sopa de azeite", "10 cl de vinho branco", "1 c. sopa de fundo de vitela",
+      "15 cl de sumo de manga", "200 g de manteiga (aprox.), fria e em cubos", "Sal q.b."
+    ],
+    p: [
+      "Pique muito finamente as chalotas e aloure-as em lume brando no azeite quente, com uma pitada de sal.",
+      "Junte o vinho branco e deixe reduzir até evaporar completamente.",
+      "Junte o fundo de vitela e o sumo de manga e deixe reduzir bem.",
+      "Incorpore a manteiga aos poucos, mexendo sempre, até o molho ficar cremoso e aveludado.",
+      "Passe por um passador de rede fina e mantenha quente em lume muito brando, sem voltar a ferver."
+    ]
+  },
+  {
     id: "molho-para-salada", t: "Molho leve para salada", c: "molhos", e: "🥗",
     s: null, tm: "10 min", d: "Fácil", src: "", f: "1UWf7F2Rio8gEgaDUufGwll_dUJGOxNT3",
     i: [
