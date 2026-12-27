@@ -12,7 +12,9 @@ data class Selectors(
     val price: String? = null,
     val location: String? = null,
     /** Outros domínios aceites nas ligações (ex.: o OLX mostra anúncios do Imovirtual). */
-    val allow: String? = null
+    val allow: String? = null,
+    /** Só aceita itens encontrados pelos cartões (sem heurísticas genéricas). */
+    val strict: Boolean = false
 )
 
 /** Uma página a carregar: URL + parâmetros extra para o extrator. */
@@ -55,6 +57,7 @@ class Source(
         selectors.price?.let { put("price", it) }
         selectors.location?.let { put("location", it) }
         selectors.allow?.let { put("allow", it) }
+        if (selectors.strict) put("strict", true)
         t.extra.forEach { (k, v) -> if (v != null) put(k, v) }
     }.toString()
 }
@@ -260,6 +263,98 @@ object Sources {
         listOf(Target("https://www.caixaimobiliario.pt/pt/${comprar(c)}?q=${enc(c.local)}"))
     }
 
+    private val zome = Source(
+        "zome", "Zome", false, "https://www.zome.pt", true,
+        Selectors(card = ".ListingPreviewItem", link = "a[href*=\"ZMPT\"], a[href*=\"EMPT\"]", strict = true),
+        defaultTemplate = "https://www.zome.pt/pt/pesquisar/{op}-casa/l1-{distrito}/p-{pagina}"
+    ) { c, page ->
+        // Ex.: /pt/pesquisar/comprar-casa/moradia/l1-leiria/l2-batalha/total-min-50000/total-max-200000/p-1
+        val tipo = when (c.tipo) {
+            Tipo.APARTAMENTO -> "/apartamento"
+            Tipo.MORADIA -> "/moradia"
+            Tipo.TERRENO -> "/terreno"
+            Tipo.QUALQUER -> ""
+        }
+        val loc = "/l1-" + slug(c.distrito) + if (c.concelho.isNotBlank()) "/l2-" + slug(c.concelho) else ""
+        val pmin = c.precoMin?.let { "/total-min-$it" } ?: ""
+        val pmax = c.precoMax?.let { "/total-max-$it" } ?: ""
+        listOf(Target("https://www.zome.pt/pt/pesquisar/${comprar(c)}-casa$tipo$loc$pmin$pmax/p-$page"))
+    }
+
+    private val kw = Source(
+        "kw", "KW Portugal", false, "https://www.kwportugal.pt", true,
+        Selectors(
+            card = "div.shadow-card", link = "a[href*=\"/Imovel/\"]",
+            title = "span.line-clamp-1", location = "span.line-clamp-1", strict = true
+        ),
+        maxPages = 1,
+        defaultTemplate = "https://www.kwportugal.pt/pt/imoveis?business=1&orderBy=date%2Cdesc"
+    ) { c, _ ->
+        // A lista carrega mais resultados com um botão ("Carregar mais"), sem parâmetro de página
+        val q = query(
+            "business" to if (c.operacao == Operacao.COMPRAR) 1 else 2, "orderBy" to "date,desc", "viewType" to "grid",
+            "district" to Data.CODIGO_DISTRITO[c.distrito],
+            // O site só respeita o preço máximo quando também há mínimo
+            "priceMin" to (c.precoMin ?: c.precoMax?.let { 1 }), "priceMax" to c.precoMax
+        )
+        listOf(Target(withQuery("https://www.kwportugal.pt/pt/imoveis", q)))
+    }
+
+    private val iad = Source(
+        "iad", "iad Portugal", false, "https://www.iadportugal.pt", true,
+        defaultTemplate = "https://www.iadportugal.pt/anuncios/{distrito}/venda?priceMax={pmax}&page={pagina}"
+    ) { c, page ->
+        // Ex.: /anuncios/leiria/venda/casa-moradia?priceMin=20000&priceMax=60000&page=2
+        val op = if (c.operacao == Operacao.COMPRAR) "venda" else "arrendamento"
+        val tipo = when (c.tipo) {
+            Tipo.APARTAMENTO -> "/apartamento"
+            Tipo.MORADIA -> "/casa-moradia"
+            Tipo.TERRENO -> "/terreno"
+            Tipo.QUALQUER -> ""
+        }
+        val q = query("priceMin" to c.precoMin, "priceMax" to c.precoMax, "page" to page.takeIf { it > 1 })
+        listOf(Target(withQuery("https://www.iadportugal.pt/anuncios/${slug(c.distrito)}/$op$tipo", q)))
+    }
+
+    private val coldwell = Source(
+        "coldwell", "Coldwell Banker", false, "https://www.coldwellbanker.pt", true,
+        Selectors(
+            card = "#propertiesList .block", link = "a[href*=\"detalhe-propriedade\"]",
+            title = ".title", price = ".price", strict = true
+        ),
+        defaultTemplate = "https://www.coldwellbanker.pt/pt/propriedades?BusinessTypeId=2&FreeTextSearch={local_texto}&MaxPrice={pmax}&Current={pagina}"
+    ) { c, page ->
+        val tipo = when (c.tipo) {
+            Tipo.APARTAMENTO -> 1
+            Tipo.MORADIA -> 2
+            Tipo.TERRENO -> 3
+            Tipo.QUALQUER -> null
+        }
+        val q = query(
+            "BusinessTypeId" to if (c.operacao == Operacao.COMPRAR) 2 else 3, "FreeTextSearch" to c.local,
+            "PropertyTypeId" to tipo, "MinPrice" to c.precoMin, "MaxPrice" to c.precoMax, "Current" to page
+        )
+        listOf(Target(withQuery("https://www.coldwellbanker.pt/pt/propriedades", q)))
+    }
+
+    private val montepio = Source(
+        "montepio", "Imóveis Montepio", false, "https://www.imoveismontepio.pt", true,
+        Selectors(
+            card = "div.property:has(a[id^=\"MC_PropertyInList\"])", link = "a[id^=\"MC_PropertyInList\"]", strict = true
+        ),
+        defaultTemplate = "https://www.imoveismontepio.pt/Comprar/{local}/?pn={pagina}"
+    ) { c, page ->
+        // Ex.: /Comprar/Terrenos/Leiria/?pn=2 (só venda; preço filtrado na app)
+        val tipo = when (c.tipo) {
+            Tipo.APARTAMENTO -> "Apartamentos/"
+            Tipo.MORADIA -> "Moradias/"
+            Tipo.TERRENO -> "Terrenos/"
+            Tipo.QUALQUER -> ""
+        }
+        if (c.operacao != Operacao.COMPRAR) emptyList()
+        else listOf(Target(withQuery("https://www.imoveismontepio.pt/Comprar/$tipo${slug(c.local)}/", query("pn" to page.takeIf { it > 1 }))))
+    }
+
     // ---------------- Leilões ----------------
 
     private val eleiloes = Source(
@@ -323,7 +418,7 @@ object Sources {
     ) { _, _ -> emptyList() }
 
     val ALL: List<Source> = listOf(
-        idealista, imovirtual, supercasa, casasapo, era, remax, olx, custojusto, caixa, millennium,
+        idealista, imovirtual, supercasa, casasapo, era, remax, zome, kw, iad, coldwell, olx, custojusto, caixa, montepio, millennium,
         eleiloes, leilosoc, bidizi, euroestates, lcpremium, financas, citius
     )
 

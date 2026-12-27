@@ -25,7 +25,7 @@ object Text {
     // Separador de milhares consistente (backreference) para não juntar "T3 250.000 €"
     private const val NUM = """\d{1,3}(?:[ .  ]\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?"""
     private val PRICE = Regex(
-        """(\d{1,3}(?:([ .  ])\d{3})(?:\2\d{3})*|\d{3,})(?:,\d{1,2})?\s*(?:€|EUR)|€\s*(\d{1,3}(?:([ .  ])\d{3})(?:\4\d{3})*|\d{3,})""",
+        """(\d{1,3}(?:([ .,  ])\d{3})(?:\2\d{3})*|\d{3,})(?:,\d{1,2})?\s*(?:€|EUR)|€\s*(\d{1,3}(?:([ .,  ])\d{3})(?:\4\d{3})*|\d{3,})""",
         RegexOption.IGNORE_CASE
     )
     private val CENTS = Regex(",\\d{1,2}(?!\\d)")

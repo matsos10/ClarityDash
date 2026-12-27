@@ -17,6 +17,7 @@ function cfgFor(id) {
     const m = new RegExp(k + '\\s*=\\s*"((?:[^"\\\\]|\\\\.)*)"').exec(block);
     if (m) cfg[k] = m[1].replace(/\\"/g, '"');
   }
+  if (/strict = true/.test(block)) cfg.strict = true;
   const mode = /mode = Mode\.(\w+)/.exec(block);
   cfg.mode = mode ? mode[1].toLowerCase() : 'dom';
   return cfg;

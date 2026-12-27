@@ -32,6 +32,28 @@ class SourcesTest {
         )
     }
 
+    @Test fun novosSites() {
+        val m = SearchCriteria(distrito = "Leiria", tipo = Tipo.MORADIA, precoMax = 200000)
+        fun u(id: String, cr: SearchCriteria = m, page: Int = 1) = Sources.byId(id)!!.targets(cr, page, null).first().url
+        assertEquals("https://www.zome.pt/pt/pesquisar/comprar-casa/moradia/l1-leiria/total-max-200000/p-1", u("zome"))
+        assertEquals(
+            "https://www.zome.pt/pt/pesquisar/comprar-casa/l1-leiria/l2-batalha/p-2",
+            u("zome", SearchCriteria(distrito = "Leiria", concelho = "Batalha"), 2)
+        )
+        assertEquals(
+            "https://www.kwportugal.pt/pt/imoveis?business=1&orderBy=date%2Cdesc&viewType=grid&district=10&priceMin=1&priceMax=200000",
+            u("kw")
+        )
+        assertEquals("https://www.iadportugal.pt/anuncios/leiria/venda/casa-moradia?priceMax=200000", u("iad"))
+        assertEquals("https://www.iadportugal.pt/anuncios/leiria/venda/casa-moradia?priceMax=200000&page=2", u("iad", m, 2))
+        assertEquals(
+            "https://www.coldwellbanker.pt/pt/propriedades?BusinessTypeId=2&FreeTextSearch=Leiria&PropertyTypeId=2&MaxPrice=200000&Current=1",
+            u("coldwell")
+        )
+        assertEquals("https://www.imoveismontepio.pt/Comprar/Moradias/leiria/", u("montepio"))
+        assertEquals("https://www.imoveismontepio.pt/Comprar/porto-de-mos/?pn=2", u("montepio", SearchCriteria(distrito = "Leiria", concelho = "Porto de Mós"), 2))
+    }
+
     @Test fun modeloPersonalizado() {
         assertEquals(
             "https://exemplo.pt/comprar/apartamento/sintra?max=300000&p=2",

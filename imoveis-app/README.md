@@ -11,6 +11,8 @@ APK pronto a instalar: `release/ImoRadar.apk` (Android 8.0+).
 | OLX | página (seletores) | sim |
 | CustoJusto | página (heurística) | sim |
 | ERA | página (seletores) | sim |
+| Zome, KW Portugal, Coldwell Banker, Imóveis Montepio | página (seletores) | sim |
+| iad Portugal | página (heurística) | sim |
 | Leilosoc | JSON da página (`__NEXT_DATA__`) | sim |
 | LC Premium | página (heurística) — lista processos, não imóveis | sim (desligado por omissão) |
 | Idealista, SUPERCASA | página (seletores) | bloqueiam acessos de servidores; no telemóvel podem pedir verificação |

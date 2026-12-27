@@ -10,6 +10,8 @@ class TextTest {
         assertEquals(285000.0, Text.parsePrice("285.000 €")!!, 0.0)
         assertEquals(270000.0, Text.parsePrice("270 000 €")!!, 0.0)
         assertEquals(1250000.0, Text.parsePrice("€ 1.250.000")!!, 0.0)
+        assertEquals(299000.0, Text.parsePrice("€ 299,000")!!, 0.0)
+        assertEquals(250.0, Text.parsePrice("250,50 €")!!, 0.0)
         assertEquals(11441.0, Text.parsePrice("11.441,15 €")!!, 0.0)
         // Não junta a tipologia ao preço
         assertEquals(250000.0, Text.parsePrice("Quartos 3 250.000 €")!!, 0.0)

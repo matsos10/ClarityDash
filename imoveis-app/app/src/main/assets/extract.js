@@ -3,7 +3,7 @@
     var out = [], seen = {}, idx = {};
     function nk(u) { return String(u || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/#.*$/, '').replace(/\/+(\?|$)/, '$1'); }
     function noPrice(i) { return !i.priceNum && !PRICE.test(i.price || ''); }
-    var PRICE = /(\d{1,3}(?:([ .  ])\d{3})(?:\2\d{3})*|\d{3,})(?:,\d{1,2})?\s*(?:€|EUR)|€\s*(\d{1,3}(?:([ .  ])\d{3})(?:\4\d{3})*|\d{3,})/i;
+    var PRICE = /(\d{1,3}(?:([ .,  ])\d{3})(?:\2\d{3})*|\d{3,})(?:,\d{1,2})?\s*(?:€|EUR)|€\s*(\d{1,3}(?:([ .,  ])\d{3})(?:\4\d{3})*|\d{3,})/i;
     var BAD = /(javascript:|mailto:|tel:|\/login|\/registo|\/register|\/conta|\/account|favorit|\/ajuda|\/help|contact|politica|privacidade|cookies|termos|publicar|anunciar|facebook\.|instagram\.|twitter\.|x\.com|linkedin\.|youtube\.|whatsapp|google\.)/i;
 
     function abs(u) { try { return new URL(u, location.href).href.split('#')[0]; } catch (e) { return null; } }
@@ -73,13 +73,26 @@
       })[0];
     }
 
+    // Linhas que não servem de título: preços, etiquetas e textos de botões/imagens
+    var JUNK = /^(imagem|image|foto|photo|fotos|ver|ver mais|ver o an[uú]ncio|ver im[oó]vel|novidade|novo|exclusivo|reservado|vendido|destaque|oportunidade|oportunidades|favorito|partilhar)$/i;
+    function clean(t) {
+      return (t || '').split('\n').map(function (x) { return x.trim(); }).filter(function (x) {
+        return x && !PRICE.test(x) && !JUNK.test(x) && !/^[\d\s.,m²€\/-]+$/.test(x);
+      })[0] || '';
+    }
+    // Títulos sem tipo de imóvel (ex.: KW mostra só a localização): junta o tipo que vem no link
+    var TYPES = /(apartamento|moradia|vivenda|terreno|loja|armaz[eé]m|pr[eé]dio|quinta|escrit[oó]rio|garagem|lote|casa|est[uú]dio|duplex|penthouse|herdade|ru[ií]na)/i;
+    function withType(t, url) {
+      if (!t || TYPES.test(t)) return t;
+      var m; try { m = TYPES.exec(decodeURIComponent(new URL(url).pathname)); } catch (e) { }
+      return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() + ' · ' + t : t;
+    }
     function title(el, a) {
       var h = q(el, cfg.title) || el.querySelector('h1,h2,h3,h4,h5,[class*="title" i],[class*="titulo" i]');
-      var t = txt(h);
-      if (!t && a) t = a.getAttribute('title') || a.getAttribute('aria-label') || txt(a);
-      if (!t) { var i = el.querySelector('img[alt]'); if (i) t = i.getAttribute('alt'); }
-      if (!t) t = txt(el);
-      t = (t || '').split('\n').filter(function (x) { return x && !PRICE.test(x); })[0] || (t || '').split('\n')[0] || '';
+      var i = el.querySelector('img[alt]');
+      var t = clean(txt(h)) ||
+        (a ? clean(a.getAttribute('title')) || clean(a.getAttribute('aria-label')) || clean(txt(a)) : '') ||
+        (i ? clean(i.getAttribute('alt')) : '') || clean(txt(el)) || (txt(el) || '').split('\n')[0] || '';
       return t.slice(0, 160);
     }
 
@@ -105,7 +118,7 @@
         return;
       }
       seen[url] = 1;
-      var it = { url: url, title: title(card, a), price: p, text: t.slice(0, 800), image: img(card), location: loc(card) };
+      var it = { url: url, title: withType(title(card, a), url), price: p, text: t.slice(0, 800), image: img(card), location: loc(card) };
       idx[nk(url)] = it;
       out.push(it);
     }
@@ -221,8 +234,11 @@
       });
     }
 
+    // Fontes com seletores "strict": só os cartões contam (evita carrosséis e ligações soltas)
+    var generic = !cfg.strict;
+
     // 2) Dados estruturados JSON-LD
-    if (out.length < 12) {
+    if (generic && out.length < 12) {
       var walk = function (o) {
         if (!o || typeof o !== 'object') return;
         if (Array.isArray(o)) { o.forEach(walk); return; }
@@ -250,7 +266,7 @@
 
     // 3) Heurística genérica: blocos com um preço e uma ligação
     //    (também complementa os seletores quando estes só apanham parte da lista)
-    if (out.length < 12 || out.filter(noPrice).length > out.length / 2) {
+    if (generic && (out.length < 12 || out.filter(noPrice).length > out.length / 2)) {
       var all = document.body ? document.body.getElementsByTagName('*') : [], cands = [];
       for (var i = 0; i < all.length; i++) {
         var e = all[i];
@@ -295,7 +311,7 @@
     }
 
     // 4) Último recurso (leilões sem preço visível): ligações com imagem e identificador numérico
-    if (out.length < 3) {
+    if (generic && out.length < 3) {
       [].forEach.call(document.querySelectorAll('a[href]'), function (a) {
         var u = goodLink(a);
         if (!u || !/\d{3,}/.test(new URL(u).pathname + new URL(u).search)) return;
