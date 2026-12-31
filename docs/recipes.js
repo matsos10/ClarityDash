@@ -1557,6 +1557,21 @@ window.RECIPES = [
     ]
   },
 
+  {
+    id: "blinis-faceis", t: "Blinis fáceis", o: "Blinis facile", c: "petiscos", e: "🥞",
+    s: null, tm: "35 min + 1h repouso", d: "Fácil", src: "Marie-Laure Tombini · Ouest-France Délices",
+    u: "https://odelices.ouest-france.fr/recette/blinis-facile-r449/",
+    n: "Dá 10 a 15 blinis. Sirva quentes com fromage frais, salmão fumado ou dips; reaqueça na torradeira (estaladiços) ou alguns segundos no micro-ondas (mais macios).",
+    i: ["1 iogurte grego (150 g)", "1 ovo", "100 g de farinha", "1 saqueta de fermento em pó", "Sal q.b."],
+    p: [
+      "Misture todos os ingredientes e deixe a massa repousar 1 hora no frigorífico.",
+      "Unte ligeiramente uma frigideira de blinis ou antiaderente e aqueça em lume médio.",
+      "Deite pequenas conchas de massa na frigideira.",
+      "Quando aparecerem buraquinhos à superfície, vire os blinis e deixe cozinhar o outro lado.",
+      "Sirva logo ou reaqueça antes de servir."
+    ]
+  },
+
   // ───────────────────────── MOLHOS ─────────────────────────
   {
     id: "molho-barbecue", t: "Molho barbecue", c: "molhos", e: "🍖",
